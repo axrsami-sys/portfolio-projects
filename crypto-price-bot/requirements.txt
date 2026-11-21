@@ -1,0 +1,4 @@
+aiogram>=3.13,<4
+aiohttp>=3.10,<4
+# اختیاری: فقط اگر در config.json پروکسی تنظیم کرده‌اید
+# aiohttp-socks>=0.9,<1

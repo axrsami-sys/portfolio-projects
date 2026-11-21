@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ابزارهای آنلاین PDF — ادغام، جداسازی و تبدیل عکس به PDF</title>
+<meta name="description" content="ابزار آنلاین PDF: ادغام چند فایل PDF، جداسازی صفحات PDF و تبدیل عکس به PDF. همهٔ پردازش‌ها داخل مرورگر شما انجام می‌شود و فایل‌ها هرگز از دستگاه شما خارج نمی‌شوند.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warning-soft: #fffbeb;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(15, 23, 42, 0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 1.9rem; font-weight: 800; color: var(--text); }
+  header h1 span { color: var(--primary); }
+  header p { color: var(--muted); font-size: 1rem; margin-top: 6px; }
+
+  .privacy-note {
+    background: var(--success-soft);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .privacy-note .icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    min-width: 140px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+  }
+
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    display: none;
+  }
+  .panel.active { display: block; }
+  .panel h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+  .panel .desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+
+  .dropzone {
+    border: 2px dashed #c7d2fe;
+    border-radius: var(--radius);
+    background: var(--primary-soft);
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-bottom: 20px;
+  }
+  .dropzone:hover, .dropzone.drag-over {
+    border-color: var(--primary);
+    background: #dbeafe;
+    transform: scale(1.01);
+  }
+  .dropzone .dz-icon { font-size: 2.4rem; margin-bottom: 8px; }
+  .dropzone p { color: var(--muted); font-size: 0.95rem; }
+  .dropzone .dz-cta { color: var(--primary); font-weight: 700; }
+  .dropzone input[type="file"] { display: none; }
+
+  .file-list { list-style: none; margin-bottom: 20px; }
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #fafafa;
+  }
+  .file-item .file-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .file-item .file-info { flex: 1; min-width: 0; }
+  .file-item .file-name {
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-item .file-meta { color: var(--muted); font-size: 0.82rem; }
+  .file-item .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  .btn-secondary { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-small { padding: 6px 12px; font-size: 0.85rem; }
+  .btn-icon {
+    width: 32px; height: 32px;
+    padding: 0;
+    font-size: 1rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-icon:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-icon.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .status {
+    margin-top: 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status.info { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e40af; }
+  .status.success { background: var(--success-soft); border: 1px solid #bbf7d0; color: #166534; }
+  .status.error { background: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b; }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid #bfdbfe;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: -3px;
+    margin-left: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .thumb-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fafafa;
+    position: relative;
+  }
+  .thumb-card img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb-card .thumb-name {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thumb-card .thumb-order {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: rgba(15, 23, 42, 0.75);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 999px;
+    min-width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px;
+  }
+  .thumb-card .thumb-actions {
+    display: flex;
+    gap: 6px;
+    padding: 0 8px 8px;
+  }
+
+  .range-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .range-row label { font-weight: 500; font-size: 0.95rem; }
+  .range-row input[type="text"] {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    width: 220px;
+    direction: ltr;
+    text-align: center;
+  }
+  .range-row input[type="text"]:focus { outline: none; border-color: var(--primary); }
+  .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+
+  .page-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .page-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .page-chip button {
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 2px 10px;
+    cursor: pointer;
+  }
+  .page-chip button:hover { background: var(--primary-dark); }
+
+  .section-title { font-size: 1.05rem; font-weight: 800; margin: 22px 0 10px; }
+  .empty-state { color: var(--muted); text-align: center; padding: 12px; font-size: 0.95rem; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 32px;
+  }
+
+  @media (max-width: 560px) {
+    header h1 { font-size: 1.5rem; }
+    .panel { padding: 18px 14px; }
+    .tab-btn { min-width: 100px; font-size: 0.9rem; padding: 10px 8px; }
+    .range-row input[type="text"] { width: 100%; }
+    .btn { width: 100%; }
+    .actions .btn { flex: 1 1 100%; }
+    .file-item { flex-wrap: wrap; }
+    .file-item .file-actions { width: 100%; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>ابزارهای آنلاین <span>PDF</span></h1>
+    <p>ادغام، جداسازی و تبدیل عکس به PDF — ساده، سریع و بدون نیاز به نصب</p>
+  </header>
+
+  <div class="privacy-note">
+    <span class="icon">🔒</span>
+    <div>
+      <strong>حریم خصوصی شما محفوظ است.</strong>
+      همهٔ پردازش‌ها به‌صورت کامل داخل مرورگر شما انجام می‌شود؛ فایل‌ها هرگز به هیچ سروری ارسال نمی‌شوند و از دستگاه شما خارج نمی‌شوند.
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="merge" role="tab" aria-selected="true">📄 ادغام PDF</button>
+    <button class="tab-btn" data-tab="split" role="tab" aria-selected="false">✂️ جداسازی PDF</button>
+    <button class="tab-btn" data-tab="images" role="tab" aria-selected="false">🖼️ عکس به PDF</button>
+  </div>
+
+  <!-- ===== Merge panel ===== -->
+  <section class="panel active" id="panel-merge" role="tabpanel">
+    <h2>ادغام چند فایل PDF</h2>
+    <p class="desc">چند فایل PDF را انتخاب کنید، ترتیب آن‌ها را مشخص کنید و همه را در یک فایل واحد ادغام کنید.</p>
+
+    <div class="dropzone" id="merge-dropzone">
+      <div class="dz-icon">📥</div>
+      <p>فایل‌های PDF را اینجا رها کنید یا <span class="dz-cta">برای انتخاب کلیک کنید</span></p>
+      <p>می‌توانید چند فایل را هم‌زمان انتخاب کنید</p>
+      <input type="file" id="merge-input" accept="application/pdf,.pdf" multiple>
+    </div>
+
+    <ul class="file-list" id="merge-list"></ul>
+    <p class="empty-state" id="merge-empty">هنوز فایلی انتخاب نشده است.</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="merge-btn" disabled>ادغام و دانلود PDF</button>
+      <button class="btn btn-secondary" id="merge-clear">پاک کردن همه</button>
+    </div>
+    <div class="status" id="merge-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== Split panel ===== -->
+  <section class="panel" id="panel-split" role="tabpanel">
+    <h2>جداسازی صفحات PDF</h2>
+    <p class="desc">یک فایل PDF را انتخاب کنید تا صفحات آن را به‌صورت تکی یا در بازه‌های دلخواه جدا و دانلود کنید.</p>
+
+    <div class="dropzone" id="split-dropzone">
+      <div class="dz-icon">📄</div>
+      <p>فایل PDF را اینجا رها کنید یا <span class="dz-cta">برای انتخاب کلیک کنید</span></p>
+      <p>فقط یک فایل PDF</p>
+      <input type="file" id="split-input" accept="application/pdf,.pdf">
+    </div>
+
+    <div id="split-info" style="display:none;">
+      <p><strong>نام فایل:</strong> <span id="split-filename"></span></p>
+      <p><strong>تعداد صفحات:</strong> <span id="split-pagecount"></span> صفحه</p>
+
+      <h3 class="section-title">دانلود تک‌تک صفحات</h3>
+      <p class="hint">روی دکمهٔ دانلود کنار هر صفحه کلیک کنید تا آن صفحه به‌صورت یک فایل PDF جداگانه دانلود شود.</p>
+      <div class="page-list" id="split-pages"></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="split-download-all">دانلود همهٔ صفحات (یکی‌یکی)</button>
+      </div>
+
+      <h3 class="section-title">جداسازی بر اساس بازه</h3>
+      <p class="hint">بازه‌ها را با خط تیره و کاما بنویسید؛ مثلاً: <span dir="ltr">1-3, 4-6, 7</span> — برای هر بازه یک فایل PDF جداگانه ساخته می‌شود.</p>
+      <div class="range-row">
+        <label for="split-ranges">بازه‌ها:</label>
+        <input type="text" id="split-ranges" placeholder="1-3, 4-6" dir="ltr">
+        <button class="btn btn-primary" id="split-ranges-btn">ساخت و دانلود بازه‌ها</button>
+      </div>
+    </div>
+    <div class="status" id="split-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== Images panel ===== -->
+  <section class="panel" id="panel-images" role="tabpanel">
+    <h2>تبدیل عکس به PDF</h2>
+    <p class="desc">عکس‌های JPG یا PNG را انتخاب کنید؛ هر عکس در یک صفحهٔ A4 قرار می‌گیرد و یک فایل PDF واحد ساخته می‌شود.</p>
+
+    <div class="dropzone" id="images-dropzone">
+      <div class="dz-icon">🖼️</div>
+      <p>عکس‌ها را اینجا رها کنید یا <span class="dz-cta">برای انتخاب کلیک کنید</span></p>
+      <p>فرمت‌های JPG و PNG — می‌توانید چند عکس را هم‌زمان انتخاب کنید</p>
+      <input type="file" id="images-input" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple>
+    </div>
+
+    <div class="thumb-grid" id="images-grid"></div>
+    <p class="empty-state" id="images-empty">هنوز عکسی انتخاب نشده است.</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="images-btn" disabled>ساخت و دانلود PDF</button>
+      <button class="btn btn-secondary" id="images-clear">پاک کردن همه</button>
+    </div>
+    <div class="status" id="images-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    ساخته‌شده با کتابخانهٔ pdf-lib — همهٔ پردازش‌ها به‌صورت محلی در مرورگر شما انجام می‌شود.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ابزارهای کمکی ---------- */
+
+  function toFaDigits(str) {
+    return String(str).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return toFaDigits(bytes) + ' بایت';
+    if (bytes < 1024 * 1024) return toFaDigits((bytes / 1024).toFixed(1)) + ' کیلوبایت';
+    return toFaDigits((bytes / (1024 * 1024)).toFixed(1)) + ' مگابایت';
+  }
+
+  function showStatus(el, message, type, withSpinner) {
+    el.className = 'status show ' + (type || 'info');
+    el.innerHTML = (withSpinner ? '<span class="spinner"></span>' : '') + message;
+  }
+
+  function hideStatus(el) {
+    el.className = 'status';
+    el.innerHTML = '';
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function downloadPdfBytes(bytes, filename) {
+    // pdf-lib یک Uint8Array برمی‌گرداند؛ برای ساخت Blob باید کپی شود
+    var copy = new Uint8Array(bytes);
+    downloadBlob(new Blob([copy], { type: 'application/pdf' }), filename);
+  }
+
+  function baseName(filename) {
+    return filename.replace(/\.pdf$/i, '').replace(/\.jpe?g$/i, '').replace(/\.png$/i, '');
+  }
+
+  function libReady() {
+    return typeof PDFLib !== 'undefined' && PDFLib.PDFDocument;
+  }
+
+  function libErrorMessage() {
+    return 'کتابخانهٔ PDF بارگذاری نشده است. لطفاً اتصال اینترنت خود را بررسی کنید و صفحه را دوباره بارگذاری کنید.';
+  }
+
+  function readFileAsArrayBuffer(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(new Error('خواندن فایل ناموفق بود.')); };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function isPdfFile(file) {
+    return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  }
+
+  function isImageFile(file) {
+    return file.type === 'image/jpeg' || file.type === 'image/png' ||
+      /\.(jpe?g|png)$/i.test(file.name);
+  }
+
+  function setupDropzone(dropzoneEl, inputEl, onFiles) {
+    dropzoneEl.addEventListener('click', function () { inputEl.click(); });
+    inputEl.addEventListener('change', function () {
+      if (inputEl.files.length) onFiles(Array.prototype.slice.call(inputEl.files));
+      inputEl.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      dropzoneEl.addEventListener(evt, function (e) {
+        e.preventDefault();
+        dropzoneEl.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      dropzoneEl.addEventListener(evt, function (e) {
+        e.preventDefault();
+        dropzoneEl.classList.remove('drag-over');
+      });
+    });
+    dropzoneEl.addEventListener('drop', function (e) {
+      var files = Array.prototype.slice.call(e.dataTransfer.files);
+      if (files.length) onFiles(files);
+    });
+  }
+
+  /* ---------- زبانه‌ها ---------- */
+
+  var tabButtons = document.querySelectorAll('.tab-btn');
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabButtons.forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ---------- ابزار ۱: ادغام PDF ---------- */
+
+  var mergeFiles = [];
+  var mergeListEl = document.getElementById('merge-list');
+  var mergeEmptyEl = document.getElementById('merge-empty');
+  var mergeBtn = document.getElementById('merge-btn');
+  var mergeStatus = document.getElementById('merge-status');
+
+  function renderMergeList() {
+    mergeListEl.innerHTML = '';
+    mergeEmptyEl.style.display = mergeFiles.length ? 'none' : 'block';
+    mergeBtn.disabled = mergeFiles.length < 2;
+
+    mergeFiles.forEach(function (file, index) {
+      var li = document.createElement('li');
+      li.className = 'file-item';
+
+      var icon = document.createElement('span');
+      icon.className = 'file-icon';
+      icon.textContent = '📄';
+
+      var info = document.createElement('div');
+      info.className = 'file-info';
+      var name = document.createElement('div');
+      name.className = 'file-name';
+      name.textContent = file.name;
+      var meta = document.createElement('div');
+      meta.className = 'file-meta';
+      meta.textContent = 'فایل ' + toFaDigits(index + 1) + ' از ' + toFaDigits(mergeFiles.length) + ' — ' + formatSize(file.size);
+      info.appendChild(name);
+      info.appendChild(meta);
+
+      var actions = document.createElement('div');
+      actions.className = 'file-actions';
+
+      var upBtn = document.createElement('button');
+      upBtn.className = 'btn btn-icon';
+      upBtn.textContent = '↑';
+      upBtn.title = 'انتقال به بالا';
+      upBtn.disabled = index === 0;
+      upBtn.addEventListener('click', function () {
+        var tmp = mergeFiles[index - 1];
+        mergeFiles[index - 1] = mergeFiles[index];
+        mergeFiles[index] = tmp;
+        renderMergeList();
+      });
+
+      var downBtn = document.createElement('button');
+      downBtn.className = 'btn btn-icon';
+      downBtn.textContent = '↓';
+      downBtn.title = 'انتقال به پایین';
+      downBtn.disabled = index === mergeFiles.length - 1;
+      downBtn.addEventListener('click', function () {
+        var tmp = mergeFiles[index + 1];
+        mergeFiles[index + 1] = mergeFiles[index];
+        mergeFiles[index] = tmp;
+        renderMergeList();
+      });
+
+      var removeBtn = document.createElement('button');
+      removeBtn.className = 'btn btn-icon danger';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'حذف فایل';
+      removeBtn.addEventListener('click', function () {
+        mergeFiles.splice(index, 1);
+        renderMergeList();
+      });
+
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(removeBtn);
+
+      li.appendChild(icon);
+      li.appendChild(info);
+      li.appendChild(actions);
+      mergeListEl.appendChild(li);
+    });
+  }
+
+  function addMergeFiles(files) {
+    var rejected = [];
+    files.forEach(function (file) {
+      if (isPdfFile(file)) {
+        mergeFiles.push(file);
+      } else {
+        rejected.push(file.name);
+      }
+    });
+    renderMergeList();
+    if (rejected.length) {
+      showStatus(mergeStatus, 'این فایل‌ها PDF نیستند و نادیده گرفته شدند: ' + rejected.join('، '), 'error');
+    } else if (mergeFiles.length >= 2) {
+      hideStatus(mergeStatus);
+    } else if (mergeFiles.length === 1) {
+      showStatus(mergeStatus, 'برای ادغام حداقل ۲ فایل PDF لازم است.', 'info');
+    }
+  }
+
+  setupDropzone(
+    document.getElementById('merge-dropzone'),
+    document.getElementById('merge-input'),
+    addMergeFiles
+  );
+
+  document.getElementById('merge-clear').addEventListener('click', function () {
+    mergeFiles = [];
+    renderMergeList();
+    hideStatus(mergeStatus);
+  });
+
+  mergeBtn.addEventListener('click', async function () {
+    if (mergeFiles.length < 2) {
+      showStatus(mergeStatus, 'برای ادغام حداقل ۲ فایل PDF انتخاب کنید.', 'error');
+      return;
+    }
+    if (!libReady()) {
+      showStatus(mergeStatus, libErrorMessage(), 'error');
+      return;
+    }
+    mergeBtn.disabled = true;
+    showStatus(mergeStatus, 'در حال ادغام ' + toFaDigits(mergeFiles.length) + ' فایل…', 'info', true);
+    try {
+      var merged = await PDFLib.PDFDocument.create();
+      for (var i = 0; i < mergeFiles.length; i++) {
+        var bytes = await readFileAsArrayBuffer(mergeFiles[i]);
+        var src;
+        try {
+          src = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+        } catch (e) {
+          throw new Error('فایل «' + mergeFiles[i].name + '» خراب است یا PDF معتبر نیست.');
+        }
+        var pages = await merged.copyPages(src, src.getPageIndices());
+        pages.forEach(function (page) { merged.addPage(page); });
+      }
+      var outBytes = await merged.save();
+      downloadPdfBytes(outBytes, 'merged.pdf');
+      showStatus(mergeStatus, '✅ ادغام انجام شد! فایل «merged.pdf» دانلود شد.', 'success');
+    } catch (err) {
+      showStatus(mergeStatus, '❌ ' + (err.message || 'خطایی در ادغام فایل‌ها رخ داد. دوباره تلاش کنید.'), 'error');
+    } finally {
+      mergeBtn.disabled = mergeFiles.length < 2;
+    }
+  });
+
+  renderMergeList();
+
+  /* ---------- ابزار ۲: جداسازی PDF ---------- */
+
+  var splitFile = null;
+  var splitDoc = null;
+  var splitInfoEl = document.getElementById('split-info');
+  var splitPagesEl = document.getElementById('split-pages');
+  var splitStatus = document.getElementById('split-status');
+
+  function resetSplit() {
+    splitFile = null;
+    splitDoc = null;
+    splitInfoEl.style.display = 'none';
+    splitPagesEl.innerHTML = '';
+    document.getElementById('split-ranges').value = '';
+    hideStatus(splitStatus);
+  }
+
+  function renderSplitPages() {
+    splitPagesEl.innerHTML = '';
+    var pageCount = splitDoc.getPageCount();
+    for (var i = 0; i < pageCount; i++) {
+      (function (pageIndex) {
+        var chip = document.createElement('span');
+        chip.className = 'page-chip';
+        chip.textContent = 'صفحهٔ ' + toFaDigits(pageIndex + 1) + ' ';
+        var btn = document.createElement('button');
+        btn.textContent = 'دانلود';
+        btn.addEventListener('click', function () {
+          extractPages([pageIndex], baseName(splitFile.name) + '-page-' + (pageIndex + 1) + '.pdf');
+        });
+        chip.appendChild(btn);
+        splitPagesEl.appendChild(chip);
+      })(i);
+    }
+  }
+
+  async function extractPages(indices, filename) {
+    if (!splitDoc) return;
+    if (!libReady()) {
+      showStatus(splitStatus, libErrorMessage(), 'error');
+      return;
+    }
+    try {
+      var out = await PDFLib.PDFDocument.create();
+      var pages = await out.copyPages(splitDoc, indices);
+      pages.forEach(function (page) { out.addPage(page); });
+      var bytes = await out.save();
+      downloadPdfBytes(bytes, filename);
+      return true;
+    } catch (err) {
+      showStatus(splitStatus, '❌ خطایی در ساخت فایل رخ داد. دوباره تلاش کنید.', 'error');
+      return false;
+    }
+  }
+
+  async function loadSplitFile(file) {
+    if (!isPdfFile(file)) {
+      showStatus(splitStatus, 'فایل انتخاب‌شده PDF نیست. لطفاً یک فایل PDF انتخاب کنید.', 'error');
+      return;
+    }
+    if (!libReady()) {
+      showStatus(splitStatus, libErrorMessage(), 'error');
+      return;
+    }
+    showStatus(splitStatus, 'در حال خواندن فایل…', 'info', true);
+    try {
+      var bytes = await readFileAsArrayBuffer(file);
+      var doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+      splitFile = file;
+      splitDoc = doc;
+      document.getElementById('split-filename').textContent = file.name;
+      document.getElementById('split-pagecount').textContent = toFaDigits(doc.getPageCount());
+      renderSplitPages();
+      splitInfoEl.style.display = 'block';
+      showStatus(splitStatus, '✅ فایل با ' + toFaDigits(doc.getPageCount()) + ' صفحه بارگذاری شد. حالا می‌توانید صفحات را دانلود کنید.', 'success');
+    } catch (err) {
+      resetSplit();
+      showStatus(splitStatus, '❌ این فایل خراب است یا PDF معتبر نیست. فایل دیگری انتخاب کنید.', 'error');
+    }
+  }
+
+  setupDropzone(
+    document.getElementById('split-dropzone'),
+    document.getElementById('split-input'),
+    function (files) { loadSplitFile(files[0]); }
+  );
+
+  document.getElementById('split-download-all').addEventListener('click', async function () {
+    if (!splitDoc) return;
+    var pageCount = splitDoc.getPageCount();
+    showStatus(splitStatus, 'در حال آماده‌سازی ' + toFaDigits(pageCount) + ' صفحه برای دانلود…', 'info', true);
+    var done = 0;
+    for (var i = 0; i < pageCount; i++) {
+      var ok = await extractPages([i], baseName(splitFile.name) + '-page-' + (i + 1) + '.pdf');
+      if (ok) done++;
+      // مکث کوتاه بین دانلودها تا مرورگر آن‌ها را مسدود نکند
+      await new Promise(function (r) { setTimeout(r, 350); });
+    }
+    showStatus(splitStatus, '✅ ' + toFaDigits(done) + ' صفحه دانلود شد.' + (done < pageCount ? ' (برخی دانلودها ناموفق بودند)' : ''), 'success');
+  });
+
+  function parseRanges(input, pageCount) {
+    // ورودی نمونه: "1-3, 4-6, 7"
+    var ranges = [];
+    var parts = input.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!parts.length) return { error: 'لطفاً حداقل یک بازه وارد کنید؛ مثلاً: 1-3, 4-6' };
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
+      var m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+      var start, end;
+      if (m) {
+        start = parseInt(m[1], 10);
+        end = parseInt(m[2], 10);
+      } else if (/^\d+$/.test(part)) {
+        start = end = parseInt(part, 10);
+      } else {
+        return { error: 'بازهٔ «' + parts[i] + '» معتبر نیست. قالب درست: 1-3, 4-6' };
+      }
+      if (start < 1 || end > pageCount || start > end) {
+        return { error: 'بازهٔ «' + parts[i] + '» خارج از محدوده است. این فایل ' + toFaDigits(pageCount) + ' صفحه دارد.' };
+      }
+      var indices = [];
+      for (var p = start; p <= end; p++) indices.push(p - 1);
+      ranges.push({ label: start === end ? String(start) : start + '-' + end, indices: indices });
+    }
+    return { ranges: ranges };
+  }
+
+  document.getElementById('split-ranges-btn').addEventListener('click', async function () {
+    if (!splitDoc) {
+      showStatus(splitStatus, 'ابتدا یک فایل PDF انتخاب کنید.', 'error');
+      return;
+    }
+    var input = document.getElementById('split-ranges').value;
+    var parsed = parseRanges(input, splitDoc.getPageCount());
+    if (parsed.error) {
+      showStatus(splitStatus, parsed.error, 'error');
+      return;
+    }
+    showStatus(splitStatus, 'در حال ساخت ' + toFaDigits(parsed.ranges.length) + ' فایل…', 'info', true);
+    var done = 0;
+    for (var i = 0; i < parsed.ranges.length; i++) {
+      var ok = await extractPages(
+        parsed.ranges[i].indices,
+        baseName(splitFile.name) + '-pages-' + parsed.ranges[i].label + '.pdf'
+      );
+      if (ok) done++;
+      await new Promise(function (r) { setTimeout(r, 350); });
+    }
+    showStatus(splitStatus, '✅ ' + toFaDigits(done) + ' فایل بازه دانلود شد.', 'success');
+  });
+
+  /* ---------- ابزار ۳: عکس به PDF ---------- */
+
+  var imageFiles = [];
+  var imagesGridEl = document.getElementById('images-grid');
+  var imagesEmptyEl = document.getElementById('images-empty');
+  var imagesBtn = document.getElementById('images-btn');
+  var imagesStatus = document.getElementById('images-status');
+  var thumbUrls = [];
+
+  function revokeThumbs() {
+    thumbUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    thumbUrls = [];
+  }
+
+  function renderImages() {
+    revokeThumbs();
+    imagesGridEl.innerHTML = '';
+    imagesEmptyEl.style.display = imageFiles.length ? 'none' : 'block';
+    imagesBtn.disabled = imageFiles.length === 0;
+
+    imageFiles.forEach(function (file, index) {
+      var url = URL.createObjectURL(file);
+      thumbUrls.push(url);
+
+      var card = document.createElement('div');
+      card.className = 'thumb-card';
+
+      var order = document.createElement('span');
+      order.className = 'thumb-order';
+      order.textContent = toFaDigits(index + 1);
+
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = file.name;
+
+      var name = document.createElement('div');
+      name.className = 'thumb-name';
+      name.textContent = file.name + ' — ' + formatSize(file.size);
+
+      var actions = document.createElement('div');
+      actions.className = 'thumb-actions';
+
+      var upBtn = document.createElement('button');
+      upBtn.className = 'btn btn-icon btn-small';
+      upBtn.textContent = '↑';
+      upBtn.title = 'انتقال به بالا';
+      upBtn.disabled = index === 0;
+      upBtn.addEventListener('click', function () {
+        var tmp = imageFiles[index - 1];
+        imageFiles[index - 1] = imageFiles[index];
+        imageFiles[index] = tmp;
+        renderImages();
+      });
+
+      var downBtn = document.createElement('button');
+      downBtn.className = 'btn btn-icon btn-small';
+      downBtn.textContent = '↓';
+      downBtn.title = 'انتقال به پایین';
+      downBtn.disabled = imageFiles.length - 1 === index;
+      downBtn.addEventListener('click', function () {
+        var tmp = imageFiles[index + 1];
+        imageFiles[index + 1] = imageFiles[index];
+        imageFiles[index] = tmp;
+        renderImages();
+      });
+
+      var removeBtn = document.createElement('button');
+      removeBtn.className = 'btn btn-icon btn-small danger';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'حذف عکس';
+      removeBtn.addEventListener('click', function () {
+        imageFiles.splice(index, 1);
+        renderImages();
+      });
+
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(removeBtn);
+
+      card.appendChild(order);
+      card.appendChild(img);
+      card.appendChild(name);
+      card.appendChild(actions);
+      imagesGridEl.appendChild(card);
+    });
+  }
+
+  function addImageFiles(files) {
+    var rejected = [];
+    files.forEach(function (file) {
+      if (isImageFile(file)) {
+        imageFiles.push(file);
+      } else {
+        rejected.push(file.name);
+      }
+    });
+    renderImages();
+    if (rejected.length) {
+      showStatus(imagesStatus, 'فقط عکس‌های JPG و PNG پشتیبانی می‌شوند. این فایل‌ها نادیده گرفته شدند: ' + rejected.join('، '), 'error');
+    } else {
+      hideStatus(imagesStatus);
+    }
+  }
+
+  setupDropzone(
+    document.getElementById('images-dropzone'),
+    document.getElementById('images-input'),
+    addImageFiles
+  );
+
+  document.getElementById('images-clear').addEventListener('click', function () {
+    imageFiles = [];
+    renderImages();
+    hideStatus(imagesStatus);
+  });
+
+  imagesBtn.addEventListener('click', async function () {
+    if (!imageFiles.length) {
+      showStatus(imagesStatus, 'ابتدا حداقل یک عکس انتخاب کنید.', 'error');
+      return;
+    }
+    if (!libReady()) {
+      showStatus(imagesStatus, libErrorMessage(), 'error');
+      return;
+    }
+    imagesBtn.disabled = true;
+    showStatus(imagesStatus, 'در حال ساخت PDF از ' + toFaDigits(imageFiles.length) + ' عکس…', 'info', true);
+    try {
+      var doc = await PDFLib.PDFDocument.create();
+      // اندازهٔ صفحهٔ A4 به واحد پوینت
+      var A4_WIDTH = 595.28;
+      var A4_HEIGHT = 841.89;
+
+      for (var i = 0; i < imageFiles.length; i++) {
+        var file = imageFiles[i];
+        var bytes = await readFileAsArrayBuffer(file);
+        var embedded;
+        try {
+          if (file.type === 'image/png' || /\.png$/i.test(file.name)) {
+            embedded = await doc.embedPng(bytes);
+          } else {
+            embedded = await doc.embedJpg(bytes);
+          }
+        } catch (e) {
+          throw new Error('عکس «' + file.name + '» خراب است یا فرمت آن پشتیبانی نمی‌شود.');
+        }
+        var page = doc.addPage([A4_WIDTH, A4_HEIGHT]);
+        var imgW = embedded.width;
+        var imgH = embedded.height;
+        var scale = Math.min(A4_WIDTH / imgW, A4_HEIGHT / imgH);
+        var drawW = imgW * scale;
+        var drawH = imgH * scale;
+        page.drawImage(embedded, {
+          x: (A4_WIDTH - drawW) / 2,
+          y: (A4_HEIGHT - drawH) / 2,
+          width: drawW,
+          height: drawH
+        });
+      }
+      var outBytes = await doc.save();
+      downloadPdfBytes(outBytes, 'images.pdf');
+      showStatus(imagesStatus, '✅ PDF ساخته شد! فایل «images.pdf» با ' + toFaDigits(imageFiles.length) + ' صفحه دانلود شد.', 'success');
+    } catch (err) {
+      showStatus(imagesStatus, '❌ ' + (err.message || 'خطایی در ساخت PDF رخ داد. دوباره تلاش کنید.'), 'error');
+    } finally {
+      imagesBtn.disabled = imageFiles.length === 0;
+    }
+  });
+
+  renderImages();
+
+})();
+</script>
+</body>
+</html>

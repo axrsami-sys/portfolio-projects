@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کافه دنج | قهوه، آرامش، لحظه‌های خوش</title>
+<meta name="description" content="قالب نمایشی لندینگ کافه — کافه دنج؛ منوی قهوه و نوشیدنی، فضای گرم و دوستانه. این سایت یک نمونه آزمایشی است.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf8f2;
+    --surface:#ffffff;
+    --ink:#2e2118;
+    --muted:#7a6552;
+    --accent:#a2673a;
+    --accent-dark:#7c4a26;
+    --gold:#d9a441;
+    --cream:#f3e7d7;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(62,40,20,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.8;
+  }
+  a{text-decoration:none;color:inherit}
+  img{max-width:100%;display:block}
+
+  /* ---------- هدر ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(253,248,242,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #ead9c6;
+  }
+  .nav{
+    max-width:1120px;margin:0 auto;padding:.9rem 1.2rem;
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  }
+  .logo{font-size:1.35rem;font-weight:900;color:var(--accent-dark)}
+  .logo span{color:var(--gold)}
+  .nav-links{display:flex;gap:1.6rem;font-weight:500;color:var(--muted)}
+  .nav-links a:hover{color:var(--accent-dark)}
+  .btn{
+    display:inline-block;padding:.75rem 1.9rem;border-radius:999px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:1rem;
+    border:none;cursor:pointer;transition:.25s;font-family:inherit;
+  }
+  .btn:hover{background:var(--accent-dark);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--accent-dark);border:2px solid var(--accent-dark)}
+  .btn-ghost:hover{background:var(--accent-dark);color:#fff}
+
+  /* ---------- هیرو ---------- */
+  .hero{
+    max-width:1120px;margin:0 auto;padding:4.5rem 1.2rem 3.5rem;
+    display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center;
+  }
+  .hero-badge{
+    display:inline-block;background:var(--cream);color:var(--accent-dark);
+    padding:.3rem 1rem;border-radius:999px;font-size:.9rem;font-weight:700;margin-bottom:1rem;
+  }
+  .hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;line-height:1.35;margin-bottom:1rem}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--muted);font-size:1.1rem;margin-bottom:2rem;max-width:32rem}
+  .hero-actions{display:flex;gap:1rem;flex-wrap:wrap}
+  .hero-art{
+    aspect-ratio:4/3.4;border-radius:28px;overflow:hidden;position:relative;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(217,164,65,.55), transparent 55%),
+      radial-gradient(circle at 80% 85%, rgba(162,103,58,.5), transparent 55%),
+      linear-gradient(135deg,#8a5a33,#5b3620);
+    box-shadow:var(--shadow);
+  }
+  .hero-art::before{
+    content:"";position:absolute;inset:22% 18%;
+    border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, #e8c88a, #a2673a 60%, #6b3d1e);
+    box-shadow:inset 0 0 0 14px #f3e7d7, inset 0 0 0 18px #d9a441, 0 18px 40px rgba(0,0,0,.35);
+  }
+  .hero-art::after{
+    content:"";position:absolute;left:12%;right:12%;bottom:14%;height:10px;border-radius:999px;
+    background:rgba(255,255,255,.25);
+  }
+  .hero-caption{
+    position:absolute;bottom:1.1rem;right:1.1rem;left:1.1rem;text-align:center;
+    color:#fff;font-weight:700;font-size:1.05rem;text-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+
+  section{max-width:1120px;margin:0 auto;padding:3.5rem 1.2rem}
+  .section-head{text-align:center;margin-bottom:2.5rem}
+  .section-head h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:900;margin-bottom:.4rem}
+  .section-head p{color:var(--muted)}
+  .section-head .rule{width:64px;height:4px;border-radius:99px;background:var(--gold);margin:1rem auto 0}
+
+  /* ---------- منو ---------- */
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.4rem}
+  .menu-card{
+    background:var(--surface);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);transition:.25s;display:flex;flex-direction:column;
+  }
+  .menu-card:hover{transform:translateY(-6px)}
+  .menu-thumb{height:130px;position:relative}
+  .menu-thumb::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 55%, rgba(255,255,255,.35), transparent 60%);
+  }
+  .t1{background:linear-gradient(135deg,#6b3d1e,#a2673a)}
+  .t2{background:linear-gradient(135deg,#3b2a1e,#6f4a2c)}
+  .t3{background:linear-gradient(135deg,#c98a4b,#8a5a33)}
+  .t4{background:linear-gradient(135deg,#e8c88a,#c98a4b)}
+  .t5{background:linear-gradient(135deg,#7d5a3a,#a8805a)}
+  .t6{background:linear-gradient(135deg,#9c6b43,#d9a441)}
+  .t7{background:linear-gradient(135deg,#5b3620,#8a5a33)}
+  .t8{background:linear-gradient(135deg,#b98a5e,#e8c88a)}
+  .t9{background:linear-gradient(135deg,#8a5a33,#c98a4b)}
+  .t10{background:linear-gradient(135deg,#4a2f1c,#7c4a26)}
+  .menu-body{padding:1.1rem 1.2rem 1.3rem;flex:1;display:flex;flex-direction:column}
+  .menu-body h3{font-size:1.15rem;font-weight:700;margin-bottom:.3rem}
+  .menu-body p{color:var(--muted);font-size:.95rem;flex:1}
+  .menu-foot{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+  .price{font-weight:900;color:var(--accent-dark);font-size:1.1rem}
+  .tag{font-size:.8rem;background:var(--cream);color:var(--accent-dark);padding:.15rem .7rem;border-radius:999px;font-weight:700}
+
+  /* ---------- درباره ---------- */
+  .about{
+    display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;
+    background:var(--surface);border-radius:28px;box-shadow:var(--shadow);
+    padding:2.5rem;
+  }
+  .about h2{font-size:1.9rem;font-weight:900;margin-bottom:1rem}
+  .about p{color:var(--muted);margin-bottom:1rem}
+  .about-list{list-style:none;margin-top:1.2rem}
+  .about-list li{padding:.5rem 0;border-bottom:1px dashed #ead9c6;font-weight:500}
+  .about-list li:last-child{border-bottom:none}
+  .about-art{
+    border-radius:20px;min-height:300px;
+    background:
+      radial-gradient(circle at 70% 25%, rgba(217,164,65,.5), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(255,255,255,.35), transparent 50%),
+      linear-gradient(160deg,#a2673a,#5b3620);
+    position:relative;overflow:hidden;
+  }
+  .about-art::before{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 14px, transparent 14px 28px);
+  }
+  .about-art span{
+    position:absolute;bottom:1.2rem;right:1.2rem;left:1.2rem;text-align:center;
+    color:#fff;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+
+  /* ---------- گالری ---------- */
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem}
+  .gallery-item{
+    aspect-ratio:4/3;border-radius:var(--radius);position:relative;overflow:hidden;
+    box-shadow:var(--shadow);display:flex;align-items:flex-end;
+  }
+  .gallery-item span{
+    width:100%;padding:.7rem 1rem;color:#fff;font-weight:700;
+    background:linear-gradient(transparent, rgba(0,0,0,.55));
+  }
+  .g1{background:linear-gradient(135deg,#8a5a33,#d9a441)}
+  .g2{background:linear-gradient(135deg,#5b3620,#a2673a)}
+  .g3{background:linear-gradient(135deg,#c98a4b,#e8c88a)}
+  .g4{background:linear-gradient(135deg,#6b3d1e,#9c6b43)}
+  .g5{background:linear-gradient(135deg,#a2673a,#7c4a26)}
+  .g6{background:linear-gradient(135deg,#e8c88a,#b98a5e)}
+
+  /* ---------- فرم سفارش ---------- */
+  .order-box{
+    background:linear-gradient(150deg,#5b3620,#7c4a26);
+    border-radius:28px;padding:2.5rem;color:#fff;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:1fr 1.2fr;gap:2.5rem;align-items:start;
+  }
+  .order-box h2{font-size:1.8rem;font-weight:900;margin-bottom:.8rem}
+  .order-box p{color:#f3e7d7;opacity:.9}
+  .demo-note{
+    margin-top:1.4rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    border-radius:14px;padding:.9rem 1.1rem;font-size:.95rem;
+  }
+  form{display:flex;flex-direction:column;gap:1rem}
+  label{font-weight:700;font-size:.95rem}
+  input,textarea{
+    width:100%;padding:.8rem 1rem;border-radius:12px;border:2px solid transparent;
+    font-family:inherit;font-size:1rem;background:#fffdfb;color:var(--ink);outline:none;
+  }
+  input:focus,textarea:focus{border-color:var(--gold)}
+  textarea{resize:vertical;min-height:90px}
+  .error{color:#ffd9a0;font-size:.88rem;min-height:1.2em}
+  .field-error input,.field-error textarea{border-color:#ffb4a2}
+  .success{
+    display:none;background:#2e7d4f;color:#fff;padding:1rem 1.2rem;border-radius:14px;
+    font-weight:700;text-align:center;
+  }
+  .success.show{display:block}
+
+  footer{
+    text-align:center;padding:2.5rem 1.2rem;color:var(--muted);font-size:.95rem;
+    border-top:1px solid #ead9c6;
+  }
+  footer strong{color:var(--accent-dark)}
+
+  /* ---------- واکنش‌گرا ---------- */
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr;padding-top:2.5rem}
+    .about{grid-template-columns:1fr;padding:1.8rem}
+    .about-art{min-height:200px}
+    .order-box{grid-template-columns:1fr;padding:1.8rem}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a class="logo" href="#">کافه <span>دنج</span></a>
+    <div class="nav-links">
+      <a href="#menu">منو</a>
+      <a href="#about">درباره ما</a>
+      <a href="#gallery">گالری</a>
+      <a href="#order">سفارش</a>
+    </div>
+    <a class="btn" href="#order">ثبت سفارش</a>
+  </nav>
+</header>
+
+<main>
+  <!-- هیرو -->
+  <section class="hero">
+    <div>
+      <span class="hero-badge">قالب نمایشی لندینگ کافه</span>
+      <h1>جایی برای <em>آرامش</em> و یک فنجان قهوه خوب</h1>
+      <p>کافه دنج، یک کافه خیالی و نمونه کار طراحی سایت است؛ فضایی گرم و صمیمی برای قهوه‌خوردن، کار کردن و گذراندن وقت با دوستان.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#menu">مشاهده منو</a>
+        <a class="btn btn-ghost" href="#order">ثبت سفارش</a>
+      </div>
+    </div>
+    <div class="hero-art" role="img" aria-label="تصویر تزئینی فنجان قهوه">
+      <div class="hero-caption">قهوه تازه‌دم، هر روز</div>
+    </div>
+  </section>
+
+  <!-- منو -->
+  <section id="menu">
+    <div class="section-head">
+      <h2>منوی ما</h2>
+      <p>منتخبی از نوشیدنی‌ها و دسرهای محبوب کافه</p>
+      <div class="rule"></div>
+    </div>
+    <div class="menu-grid">
+      <article class="menu-card">
+        <div class="menu-thumb t1"></div>
+        <div class="menu-body">
+          <h3>اسپرسو تک</h3>
+          <p>یک شات اسپرسوی غلیظ و پرعطر با دانه‌های تازه آسیاب‌شده.</p>
+          <div class="menu-foot"><span class="price">۹۵٬۰۰۰ تومان</span><span class="tag">قهوه</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t2"></div>
+        <div class="menu-body">
+          <h3>کاپوچینو</h3>
+          <p>اسپرسو با شیر بخار داده‌شده و لایه‌ای نرم از فوم شیر.</p>
+          <div class="menu-foot"><span class="price">۱۳۵٬۰۰۰ تومان</span><span class="tag">قهوه</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t3"></div>
+        <div class="menu-body">
+          <h3>لاته کارامل</h3>
+          <p>ترکیب ملایم اسپرسو، شیر و سس کارامل خانگی.</p>
+          <div class="menu-foot"><span class="price">۱۵۰٬۰۰۰ تومان</span><span class="tag">قهوه</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t4"></div>
+        <div class="menu-body">
+          <h3>موکا</h3>
+          <p>اسپرسو، شیر و شکلات داغ؛ انتخابی گرم برای روزهای سرد.</p>
+          <div class="menu-foot"><span class="price">۱۴۵٬۰۰۰ تومان</span><span class="tag">قهوه</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t5"></div>
+        <div class="menu-body">
+          <h3>قهوه ترک</h3>
+          <p>قهوه سنتی دم‌شده روی حرارت ملایم، با طعمی اصیل.</p>
+          <div class="menu-foot"><span class="price">۱۱۰٬۰۰۰ تومان</span><span class="tag">قهوه</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t6"></div>
+        <div class="menu-body">
+          <h3>چای ماسالا</h3>
+          <p>چای ادویه‌دار گرم با شیر و عطر دارچین و هل.</p>
+          <div class="menu-foot"><span class="price">۱۲۰٬۰۰۰ تومان</span><span class="tag">نوشیدنی گرم</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t7"></div>
+        <div class="menu-body">
+          <h3>آیس لاته</h3>
+          <p>اسپرسوی خنک با شیر سرد و یخ؛ خنک و نشاط‌آور.</p>
+          <div class="menu-foot"><span class="price">۱۴۰٬۰۰۰ تومان</span><span class="tag">نوشیدنی سرد</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t8"></div>
+        <div class="menu-body">
+          <h3>اسموتی انبه</h3>
+          <p>ترکیب تازه انبه، موز و شیر؛ شیرین و طبیعی.</p>
+          <div class="menu-foot"><span class="price">۱۶۵٬۰۰۰ تومان</span><span class="tag">نوشیدنی سرد</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t9"></div>
+        <div class="menu-body">
+          <h3>کیک شکلاتی</h3>
+          <p>کیک شکلاتی نرم و تازه با سس شکلات تلخ.</p>
+          <div class="menu-foot"><span class="price">۱۳۰٬۰۰۰ تومان</span><span class="tag">دسر</span></div>
+        </div>
+      </article>
+      <article class="menu-card">
+        <div class="menu-thumb t10"></div>
+        <div class="menu-body">
+          <h3>چیزکیک نیویورکی</h3>
+          <p>چیزکیک کلاسیک با طعم ملایم و بافت کرمی.</p>
+          <div class="menu-foot"><span class="price">۱۷۵٬۰۰۰ تومان</span><span class="tag">دسر</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- درباره -->
+  <section id="about">
+    <div class="about">
+      <div>
+        <h2>درباره کافه دنج</h2>
+        <p>کافه دنج یک کافه خیالی است که برای نمایش مهارت طراحی وب ساخته شده؛ جایی که بوی قهوه تازه‌دم با نور ملایم و موسیقی آرام ترکیب می‌شود تا لحظه‌ای از شلوغی روز فاصله بگیرید.</p>
+        <p>فضای کافه برای کار، مطالعه و گفت‌وگوی دوستانه طراحی شده است؛ با میزهای چوبی، نور طبیعی و قهوه‌ای که با دقت دم می‌شود.</p>
+        <ul class="about-list">
+          <li>قهوه تازه‌دم با دانه‌های باکیفیت</li>
+          <li>فضای آرام مناسب کار و مطالعه</li>
+          <li>دسرهای تازه، هر روز آماده می‌شوند</li>
+          <li>محیط گرم و صمیمی برای دورهمی‌های دوستانه</li>
+        </ul>
+      </div>
+      <div class="about-art" role="img" aria-label="تصویر تزئینی فضای کافه">
+        <span>فضایی گرم، برای لحظه‌های خوب</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- گالری -->
+  <section id="gallery">
+    <div class="section-head">
+      <h2>گالری</h2>
+      <p>نگاهی به فضای کافه و نوشیدنی‌های ما (تصاویر تزئینی با طراحی CSS)</p>
+      <div class="rule"></div>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item g1"><span>فنجان قهوه صبحگاهی</span></div>
+      <div class="gallery-item g2"><span>فضای داخلی کافه</span></div>
+      <div class="gallery-item g3"><span>لاته آرت</span></div>
+      <div class="gallery-item g4"><span>دسرهای تازه</span></div>
+      <div class="gallery-item g5"><span>گوشه دنج مطالعه</span></div>
+      <div class="gallery-item g6"><span>نوشیدنی‌های خنک تابستانی</span></div>
+    </div>
+  </section>
+
+  <!-- سفارش -->
+  <section id="order">
+    <div class="order-box">
+      <div>
+        <h2>ثبت سفارش</h2>
+        <p>سفارش خود را ثبت کنید؛ پس از ثبت، پیام موفقیت نمایش داده می‌شود.</p>
+        <div class="demo-note">
+          توجه: این فرم نمایشی است و سفارش واقعی ثبت نمی‌کند. برای سفارش واقعی، اتصال به سامانه سفارش‌گیری، واتس‌اپ یا تلگرام لازم است.
+        </div>
+      </div>
+      <form id="orderForm" novalidate>
+        <div>
+          <label for="name">نام شما</label>
+          <input type="text" id="name" name="name" placeholder="مثلاً: سارا محمدی" autocomplete="name">
+          <div class="error" id="nameError"></div>
+        </div>
+        <div>
+          <label for="phone">شماره تماس</label>
+          <input type="tel" id="phone" name="phone" placeholder="مثلاً: 09123456789" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right">
+          <div class="error" id="phoneError"></div>
+        </div>
+        <div>
+          <label for="notes">توضیح سفارش</label>
+          <textarea id="notes" name="notes" placeholder="مثلاً: دو عدد کاپوچینو و یک کیک شکلاتی"></textarea>
+          <div class="error" id="notesError"></div>
+        </div>
+        <button class="btn" type="submit" style="background:var(--gold);color:#2e2118">ثبت سفارش</button>
+        <div class="success" id="successMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>کافه دنج</strong> — یک کافه خیالی و قالب نمایشی برای نمونه‌کار طراحی وب.</p>
+  <p>تمامی نام‌ها، قیمت‌ها و محتوا صرفاً جهت نمایش طراحی هستند.</p>
+</footer>
+
+<script>
+(function(){
+  var form = document.getElementById('orderForm');
+  var nameInput = document.getElementById('name');
+  var phoneInput = document.getElementById('phone');
+  var notesInput = document.getElementById('notes');
+  var successMsg = document.getElementById('successMsg');
+
+  function setError(input, errorEl, message){
+    errorEl.textContent = message || '';
+    input.parentElement.classList.toggle('field-error', !!message);
+    return !message;
+  }
+
+  function toEnglishDigits(str){
+    return str.replace(/[۰-۹]/g, function(d){ return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+              .replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  }
+
+  function validate(){
+    var ok = true;
+    var name = nameInput.value.trim();
+    if (name.length < 2){
+      ok = setError(nameInput, document.getElementById('nameError'), 'لطفاً نام خود را وارد کنید (حداقل ۲ حرف).') && ok;
+    } else {
+      setError(nameInput, document.getElementById('nameError'), '');
+    }
+    var phone = toEnglishDigits(phoneInput.value.trim()).replace(/[\s-]/g, '');
+    if (!/^09\d{9}$/.test(phone)){
+      ok = setError(phoneInput, document.getElementById('phoneError'), 'لطفاً یک شماره موبایل معتبر وارد کنید (مثلاً 09123456789).') && ok;
+    } else {
+      setError(phoneInput, document.getElementById('phoneError'), '');
+    }
+    var notes = notesInput.value.trim();
+    if (notes.length < 3){
+      ok = setError(notesInput, document.getElementById('notesError'), 'لطفاً سفارش خود را بنویسید.') && ok;
+    } else {
+      setError(notesInput, document.getElementById('notesError'), '');
+    }
+    return ok;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    successMsg.classList.remove('show');
+    if (!validate()) return;
+    var name = nameInput.value.trim();
+    successMsg.textContent = 'ممنون ' + name + ' عزیز! سفارش شما ثبت شد. (نسخه نمایشی — سفارش واقعی ارسال نشده است.)';
+    successMsg.classList.add('show');
+    form.reset();
+    successMsg.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  [nameInput, phoneInput, notesInput].forEach(function(input){
+    input.addEventListener('input', function(){
+      successMsg.classList.remove('show');
+      input.parentElement.classList.remove('field-error');
+      var err = input.parentElement.querySelector('.error');
+      if (err) err.textContent = '';
+    });
+  });
+})();
+</script>
+</body>
+</html>

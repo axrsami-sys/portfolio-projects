@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاکتور فروشگاه | سامانه صدور فاکتور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#0f766e;
+    --primary-dark:#115e59;
+    --accent:#f59e0b;
+    --bg:#f1f5f9;
+    --card:#ffffff;
+    --text:#1e293b;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --danger:#dc2626;
+    --danger-bg:#fef2f2;
+    --success:#15803d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Vazirmatn',Tahoma,'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.7;
+    min-height:100vh;
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    padding:20px 16px;
+    box-shadow:0 2px 12px rgba(0,0,0,.12);
+  }
+  header .wrap{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:1.4rem;font-weight:800}
+  header p{font-size:.85rem;opacity:.9}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .tab-btn{
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:.9rem;
+    transition:.2s;
+  }
+  .tab-btn:hover{background:rgba(255,255,255,.25)}
+  .tab-btn.active{background:#fff;color:var(--primary-dark);font-weight:700}
+  main{max-width:1000px;margin:24px auto;padding:0 16px 48px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 1px 4px rgba(0,0,0,.04);
+  }
+  .card h2{font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--primary-dark);border-bottom:2px solid var(--border);padding-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px;font-weight:500}
+  input,select,textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-family:inherit;
+    font-size:.95rem;
+    background:#fff;
+    color:var(--text);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+  input[readonly]{background:#f8fafc;color:var(--muted)}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border:none;border-radius:10px;
+    padding:10px 20px;
+    font-family:inherit;font-size:.95rem;font-weight:700;
+    cursor:pointer;transition:.2s;
+  }
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-accent:hover{background:#d97706}
+  .btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-outline:hover{background:#f0fdfa}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-danger:hover{background:#b91c1c}
+  .btn-ghost{background:transparent;color:var(--danger);padding:6px 10px;font-size:.85rem}
+  .btn-ghost:hover{background:var(--danger-bg)}
+  .btn-sm{padding:6px 12px;font-size:.85rem}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  /* جدول اقلام */
+  .items-table{width:100%;border-collapse:collapse;margin-top:8px}
+  .items-table th,.items-table td{padding:8px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+  .items-table th{font-size:.85rem;color:var(--muted);font-weight:500}
+  .items-table td input{padding:8px 10px}
+  .items-table .line-total{font-weight:700;white-space:nowrap}
+  .table-wrap{overflow-x:auto}
+  /* جمع‌ها */
+  .totals{max-width:380px;margin-right:auto;margin-top:16px}
+  .totals .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);gap:10px}
+  .totals .row label{margin:0;flex:1}
+  .totals .row .value{font-weight:700;white-space:nowrap}
+  .totals .row input[type=number]{max-width:110px;padding:6px 8px}
+  .totals .grand{border-bottom:none;font-size:1.15rem;color:var(--primary-dark)}
+  .totals .grand .value{font-size:1.25rem}
+  .discount-toggle{display:flex;gap:6px}
+  .discount-toggle button{
+    border:1px solid var(--border);background:#fff;border-radius:8px;
+    padding:6px 12px;font-family:inherit;font-size:.85rem;cursor:pointer;
+  }
+  .discount-toggle button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  /* فهرست فاکتورها و مشتریان */
+  .list-item{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:#fff;
+  }
+  .list-item .info{flex:1;min-width:200px}
+  .list-item .info strong{font-size:1rem}
+  .list-item .meta{font-size:.85rem;color:var(--muted)}
+  .list-item .total{font-weight:800;color:var(--primary-dark);font-size:1.05rem;white-space:nowrap}
+  .list-item .row-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:.95rem}
+  .badge{display:inline-block;background:#ecfdf5;color:var(--success);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+  .toast{
+    position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(20px);
+    background:var(--text);color:#fff;padding:12px 22px;border-radius:999px;
+    font-size:.9rem;opacity:0;pointer-events:none;transition:.3s;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+  .hidden{display:none !important}
+  /* نمای فاکتور برای چاپ */
+  #invoice-view{border:2px solid var(--primary-dark);border-radius:var(--radius);padding:28px;background:#fff}
+  #invoice-view .inv-head{text-align:center;margin-bottom:20px}
+  #invoice-view .inv-head h3{font-size:1.4rem;font-weight:800}
+  #invoice-view .inv-head p{color:var(--muted);font-size:.9rem}
+  #invoice-view .inv-meta{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;margin-bottom:16px;font-size:.95rem}
+  #invoice-view table{width:100%;border-collapse:collapse;margin-bottom:16px}
+  #invoice-view th,#invoice-view td{border:1px solid var(--border);padding:8px;text-align:right}
+  #invoice-view th{background:#f8fafc}
+  #invoice-view .inv-totals{max-width:320px;margin-right:auto}
+  #invoice-view .inv-totals .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+  #invoice-view .inv-totals .grand{font-weight:800;font-size:1.1rem;border-bottom:none;color:var(--primary-dark)}
+  #invoice-view .inv-foot{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px;border-top:1px solid var(--border);padding-top:12px}
+  @media (max-width:640px){
+    header h1{font-size:1.15rem}
+    .card{padding:14px}
+    .items-table th:nth-child(1){min-width:120px}
+    .totals{max-width:100%}
+  }
+  /* چاپ: فقط فاکتور چاپ شود */
+  @media print{
+    body{background:#fff}
+    header,nav,.no-print{display:none !important}
+    main{max-width:100%;margin:0;padding:0}
+    .card{border:none;box-shadow:none;padding:0;margin:0}
+    #invoice-view{border:none;border-radius:0;padding:0}
+    #view-invoice-section{display:block !important}
+    #new-invoice-section,#invoices-section,#customers-section{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="wrap">
+    <div>
+      <h1>🧾 سامانه صدور فاکتور فروشگاه</h1>
+      <p>صدور، ذخیره و چاپ فاکتور — همه اطلاعات فقط در مرورگر شما ذخیره می‌شود</p>
+    </div>
+    <nav>
+      <button class="tab-btn active" data-tab="new-invoice-section">فاکتور جدید</button>
+      <button class="tab-btn" data-tab="invoices-section">فاکتورهای ذخیره‌شده</button>
+      <button class="tab-btn" data-tab="customers-section">مشتریان</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== فاکتور جدید ===== -->
+  <section id="new-invoice-section">
+    <div class="card">
+      <h2>مشخصات فاکتور</h2>
+      <div class="grid">
+        <div>
+          <label for="shop-name">نام فروشگاه</label>
+          <input type="text" id="shop-name" placeholder="نام فروشگاه" value="نام فروشگاه">
+        </div>
+        <div>
+          <label for="invoice-number">شماره فاکتور</label>
+          <input type="text" id="invoice-number" readonly>
+        </div>
+        <div>
+          <label for="invoice-date">تاریخ فاکتور</label>
+          <input type="date" id="invoice-date">
+        </div>
+        <div>
+          <label for="customer-select">مشتری (انتخاب از لیست یا مشتری جدید)</label>
+          <select id="customer-select">
+            <option value="">— مشتری جدید —</option>
+          </select>
+        </div>
+        <div>
+          <label for="customer-name">نام مشتری</label>
+          <input type="text" id="customer-name" placeholder="نام مشتری را وارد کنید">
+        </div>
+        <div>
+          <label for="customer-phone">شماره تماس مشتری (اختیاری)</label>
+          <input type="tel" id="customer-phone" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" style="text-align:right">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>اقلام فاکتور</h2>
+      <div class="table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:38%">نام کالا / خدمت</th>
+              <th style="width:14%">تعداد</th>
+              <th style="width:20%">قیمت واحد (تومان)</th>
+              <th style="width:20%">مبلغ (تومان)</th>
+              <th style="width:8%"></th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" id="add-item-btn">＋ افزودن ردیف</button>
+      </div>
+
+      <div class="totals">
+        <div class="row">
+          <label>جمع اقلام</label>
+          <span class="value" id="subtotal">۰ تومان</span>
+        </div>
+        <div class="row">
+          <label>تخفیف</label>
+          <div class="discount-toggle">
+            <button type="button" id="discount-percent-btn" class="active">درصد ٪</button>
+            <button type="button" id="discount-amount-btn">مبلغ ثابت</button>
+          </div>
+          <input type="number" id="discount-value" min="0" value="0">
+          <span class="value" id="discount-display">۰ تومان</span>
+        </div>
+        <div class="row">
+          <label for="tax-percent">مالیات / ارزش افزوده (٪)</label>
+          <input type="number" id="tax-percent" min="0" max="100" value="0">
+          <span class="value" id="tax-display">۰ تومان</span>
+        </div>
+        <div class="row grand">
+          <label>مبلغ نهایی</label>
+          <span class="value" id="grand-total">۰ تومان</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="save-invoice-btn">💾 ذخیره فاکتور</button>
+        <button class="btn btn-accent" id="print-current-btn">🖨️ چاپ فاکتور</button>
+        <button class="btn btn-outline" id="download-current-btn">⬇️ دانلود فایل متنی (CSV)</button>
+        <button class="btn btn-outline" id="new-invoice-reset-btn">فاکتور جدید (پاک کردن فرم)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== فاکتورهای ذخیره‌شده ===== -->
+  <section id="invoices-section" class="hidden">
+    <div class="card">
+      <h2>فاکتورهای ذخیره‌شده</h2>
+      <div id="invoices-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== مشتریان ===== -->
+  <section id="customers-section" class="hidden">
+    <div class="card">
+      <h2>افزودن مشتری جدید</h2>
+      <div class="grid">
+        <div>
+          <label for="new-customer-name">نام مشتری</label>
+          <input type="text" id="new-customer-name" placeholder="نام و نام خانوادگی">
+        </div>
+        <div>
+          <label for="new-customer-phone">شماره تماس</label>
+          <input type="tel" id="new-customer-phone" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" style="text-align:right">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="add-customer-btn">＋ افزودن مشتری</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>لیست مشتریان</h2>
+      <div id="customers-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== نمایش فاکتور (برای مشاهده و چاپ) ===== -->
+  <section id="view-invoice-section" class="hidden">
+    <div class="card no-print" style="margin-bottom:16px">
+      <div class="actions" style="margin-top:0">
+        <button class="btn btn-accent" id="print-viewed-btn">🖨️ چاپ این فاکتور</button>
+        <button class="btn btn-outline" id="download-viewed-btn">⬇️ دانلود فایل متنی (CSV)</button>
+        <button class="btn btn-outline" id="back-to-list-btn">← بازگشت به لیست فاکتورها</button>
+      </div>
+    </div>
+    <div id="invoice-view"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ذخیره‌سازی (localStorage) ---------- */
+  var LS_INVOICES = 'shop_invoice_app_invoices';
+  var LS_CUSTOMERS = 'shop_invoice_app_customers';
+  var LS_SHOP = 'shop_invoice_app_shop_name';
+  var LS_COUNTER = 'shop_invoice_app_invoice_counter';
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* حافظه پر شده */ }
+  }
+
+  var invoices = loadJSON(LS_INVOICES, []);
+  var customers = loadJSON(LS_CUSTOMERS, []);
+  var discountMode = 'percent'; // 'percent' | 'amount'
+  var viewedInvoiceId = null;
+
+  /* ---------- ابزارها ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function toFaDigits(str) {
+    return String(str).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+  function formatMoney(n) {
+    var num = Math.round(Number(n) || 0);
+    return toFaDigits(num.toLocaleString('en-US')) + ' تومان';
+  }
+  function formatNumber(n) {
+    return toFaDigits((Math.round(Number(n) || 0)).toLocaleString('en-US'));
+  }
+  function parseNum(v) {
+    var n = parseFloat(String(v).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function formatDateFa(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso + 'T12:00:00');
+    if (isNaN(d)) return iso;
+    try {
+      return d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (e) { return iso; }
+  }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function nextInvoiceNumber() {
+    var counter = parseInt(localStorage.getItem(LS_COUNTER) || '0', 10);
+    return counter + 1;
+  }
+  function bumpCounter() {
+    localStorage.setItem(LS_COUNTER, String(nextInvoiceNumber()));
+  }
+
+  /* ---------- تب‌ها ---------- */
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  function showSection(id) {
+    ['new-invoice-section', 'invoices-section', 'customers-section', 'view-invoice-section']
+      .forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+    tabBtns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === id);
+    });
+    if (id === 'invoices-section') renderInvoicesList();
+    if (id === 'customers-section') renderCustomersList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { showSection(b.getAttribute('data-tab')); });
+  });
+
+  /* ---------- اقلام فاکتور ---------- */
+  function addItemRow(item) {
+    item = item || { name: '', qty: 1, price: '' };
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input type="text" class="item-name" placeholder="نام کالا" value="' + escapeHtml(item.name) + '"></td>' +
+      '<td><input type="number" class="item-qty" min="0" step="any" value="' + (item.qty == null ? 1 : item.qty) + '"></td>' +
+      '<td><input type="number" class="item-price" min="0" step="any" placeholder="۰" value="' + (item.price == null ? '' : item.price) + '"></td>' +
+      '<td class="line-total">۰ تومان</td>' +
+      '<td><button type="button" class="btn btn-ghost remove-item-btn" title="حذف ردیف">✕</button></td>';
+    tr.querySelector('.remove-item-btn').addEventListener('click', function () {
+      tr.remove();
+      recalc();
+    });
+    tr.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('input', recalc);
+    });
+    $('items-body').appendChild(tr);
+    recalc();
+  }
+
+  function getItems() {
+    var rows = [];
+    document.querySelectorAll('#items-body tr').forEach(function (tr) {
+      rows.push({
+        name: tr.querySelector('.item-name').value.trim(),
+        qty: parseNum(tr.querySelector('.item-qty').value),
+        price: parseNum(tr.querySelector('.item-price').value)
+      });
+    });
+    return rows;
+  }
+
+  function computeTotals(items, discountVal, taxPercent) {
+    var subtotal = 0;
+    items.forEach(function (it) { subtotal += it.qty * it.price; });
+    var discount = 0;
+    if (discountMode === 'percent') {
+      discount = subtotal * Math.min(Math.max(discountVal, 0), 100) / 100;
+    } else {
+      discount = Math.min(Math.max(discountVal, 0), subtotal);
+    }
+    var afterDiscount = subtotal - discount;
+    var tax = afterDiscount * Math.min(Math.max(taxPercent, 0), 100) / 100;
+    return { subtotal: subtotal, discount: discount, tax: tax, grand: afterDiscount + tax };
+  }
+
+  function recalc() {
+    var items = getItems();
+    var rows = document.querySelectorAll('#items-body tr');
+    rows.forEach(function (tr, i) {
+      var line = items[i].qty * items[i].price;
+      tr.querySelector('.line-total').textContent = formatMoney(line);
+    });
+    var t = computeTotals(items, parseNum($('discount-value').value), parseNum($('tax-percent').value));
+    $('subtotal').textContent = formatMoney(t.subtotal);
+    $('discount-display').textContent = '− ' + formatMoney(t.discount);
+    $('tax-display').textContent = '+ ' + formatMoney(t.tax);
+    $('grand-total').textContent = formatMoney(t.grand);
+    return t;
+  }
+
+  $('add-item-btn').addEventListener('click', function () { addItemRow(); });
+  $('discount-value').addEventListener('input', recalc);
+  $('tax-percent').addEventListener('input', recalc);
+  $('discount-percent-btn').addEventListener('click', function () {
+    discountMode = 'percent';
+    $('discount-percent-btn').classList.add('active');
+    $('discount-amount-btn').classList.remove('active');
+    recalc();
+  });
+  $('discount-amount-btn').addEventListener('click', function () {
+    discountMode = 'amount';
+    $('discount-amount-btn').classList.add('active');
+    $('discount-percent-btn').classList.remove('active');
+    recalc();
+  });
+
+  /* ---------- مشتریان ---------- */
+  function renderCustomerSelect(selectedName) {
+    var sel = $('customer-select');
+    sel.innerHTML = '<option value="">— مشتری جدید —</option>';
+    customers.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name + (c.phone ? ' — ' + c.phone : '');
+      sel.appendChild(opt);
+    });
+    if (selectedName) sel.value = selectedName;
+  }
+
+  function renderCustomersList() {
+    var box = $('customers-list');
+    if (!customers.length) {
+      box.innerHTML = '<div class="empty">هنوز مشتری‌ای ثبت نشده است. از فرم بالا مشتری جدید اضافه کنید.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    customers.forEach(function (c, idx) {
+      var div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML =
+        '<div class="info"><strong>' + escapeHtml(c.name) + '</strong>' +
+        '<div class="meta">' + (c.phone ? '📞 ' + escapeHtml(c.phone) : 'بدون شماره تماس') + '</div></div>' +
+        '<div class="row-btns">' +
+        '<button class="btn btn-outline btn-sm use-customer-btn">انتخاب برای فاکتور</button>' +
+        '<button class="btn btn-danger btn-sm delete-customer-btn">حذف</button>' +
+        '</div>';
+      div.querySelector('.use-customer-btn').addEventListener('click', function () {
+        $('customer-name').value = c.name;
+        $('customer-phone').value = c.phone || '';
+        renderCustomerSelect(c.name);
+        showSection('new-invoice-section');
+        showToast('مشتری «' + c.name + '» انتخاب شد');
+      });
+      div.querySelector('.delete-customer-btn').addEventListener('click', function () {
+        if (!confirm('مشتری «' + c.name + '» حذف شود؟')) return;
+        customers.splice(idx, 1);
+        saveJSON(LS_CUSTOMERS, customers);
+        renderCustomersList();
+        renderCustomerSelect();
+        showToast('مشتری حذف شد');
+      });
+      box.appendChild(div);
+    });
+  }
+
+  function addCustomer(name, phone) {
+    name = (name || '').trim();
+    if (!name) { showToast('نام مشتری را وارد کنید'); return false; }
+    if (customers.some(function (c) { return c.name === name; })) return true; // تکراری نیست
+    customers.push({ name: name, phone: (phone || '').trim() });
+    saveJSON(LS_CUSTOMERS, customers);
+    renderCustomerSelect(name);
+    return true;
+  }
+
+  $('add-customer-btn').addEventListener('click', function () {
+    var name = $('new-customer-name').value;
+    var phone = $('new-customer-phone').value;
+    if (!addCustomer(name, phone)) return;
+    $('new-customer-name').value = '';
+    $('new-customer-phone').value = '';
+    renderCustomersList();
+    showToast('مشتری اضافه شد');
+  });
+
+  $('customer-select').addEventListener('change', function () {
+    var name = this.value;
+    if (!name) { $('customer-name').value = ''; $('customer-phone').value = ''; return; }
+    var c = customers.find(function (x) { return x.name === name; });
+    $('customer-name').value = name;
+    $('customer-phone').value = c && c.phone ? c.phone : '';
+  });
+
+  /* ---------- ذخیره فاکتور ---------- */
+  function currentInvoiceData() {
+    var items = getItems().filter(function (it) { return it.name !== '' || it.qty > 0 || it.price > 0; });
+    var t = recalc();
+    return {
+      id: Date.now(),
+      number: parseInt($('invoice-number').value, 10) || nextInvoiceNumber(),
+      shopName: $('shop-name').value.trim() || 'نام فروشگاه',
+      date: $('invoice-date').value || todayISO(),
+      customerName: $('customer-name').value.trim(),
+      customerPhone: $('customer-phone').value.trim(),
+      items: items,
+      discountMode: discountMode,
+      discountValue: parseNum($('discount-value').value),
+      taxPercent: parseNum($('tax-percent').value),
+      subtotal: t.subtotal,
+      discount: t.discount,
+      tax: t.tax,
+      grandTotal: t.grand
+    };
+  }
+
+  function saveInvoice() {
+    var inv = currentInvoiceData();
+    if (!inv.customerName) { showToast('نام مشتری را وارد کنید'); $('customer-name').focus(); return null; }
+    if (!inv.items.length) { showToast('حداقل یک قلم کالا اضافه کنید'); return null; }
+    if (inv.items.some(function (it) { return !it.name; })) { showToast('نام همه اقلام را وارد کنید'); return null; }
+    // اگر مشتری جدید است، به لیست مشتریان اضافه شود
+    addCustomer(inv.customerName, inv.customerPhone);
+    invoices.unshift(inv);
+    saveJSON(LS_INVOICES, invoices);
+    bumpCounter();
+    saveJSON(LS_SHOP, inv.shopName);
+    showToast('فاکتور شماره ' + toFaDigits(inv.number) + ' ذخیره شد');
+    return inv;
+  }
+
+  $('save-invoice-btn').addEventListener('click', function () {
+    var inv = saveInvoice();
+    if (inv) { resetForm(); renderInvoicesList(); }
+  });
+
+  function resetForm() {
+    $('invoice-number').value = nextInvoiceNumber();
+    $('invoice-date').value = todayISO();
+    $('customer-select').value = '';
+    $('customer-name').value = '';
+    $('customer-phone').value = '';
+    $('discount-value').value = 0;
+    $('tax-percent').value = 0;
+    $('items-body').innerHTML = '';
+    addItemRow();
+    recalc();
+  }
+  $('new-invoice-reset-btn').addEventListener('click', function () {
+    if (confirm('فرم فاکتور پاک شود؟ (فاکتورهای ذخیره‌شده حذف نمی‌شوند)')) resetForm();
+  });
+
+  /* ---------- لیست فاکتورها ---------- */
+  function renderInvoicesList() {
+    var box = $('invoices-list');
+    if (!invoices.length) {
+      box.innerHTML = '<div class="empty">هنوز فاکتوری ذخیره نشده است. از بخش «فاکتور جدید» اولین فاکتور را صادر کنید.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    invoices.forEach(function (inv) {
+      var div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML =
+        '<div class="info"><strong>فاکتور شماره ' + toFaDigits(inv.number) + '</strong> <span class="badge">' + escapeHtml(inv.customerName) + '</span>' +
+        '<div class="meta">' + formatDateFa(inv.date) + ' — ' + formatNumber(inv.items.length) + ' قلم کالا</div></div>' +
+        '<div class="total">' + formatMoney(inv.grandTotal) + '</div>' +
+        '<div class="row-btns">' +
+        '<button class="btn btn-outline btn-sm view-invoice-btn">مشاهده / چاپ</button>' +
+        '<button class="btn btn-danger btn-sm delete-invoice-btn">حذف</button>' +
+        '</div>';
+      div.querySelector('.view-invoice-btn').addEventListener('click', function () { viewInvoice(inv.id); });
+      div.querySelector('.delete-invoice-btn').addEventListener('click', function () {
+        if (!confirm('فاکتور شماره ' + inv.number + ' حذف شود؟')) return;
+        invoices = invoices.filter(function (x) { return x.id !== inv.id; });
+        saveJSON(LS_INVOICES, invoices);
+        renderInvoicesList();
+        showToast('فاکتور حذف شد');
+      });
+      box.appendChild(div);
+    });
+  }
+
+  /* ---------- مشاهده و چاپ فاکتور ---------- */
+  function invoiceHtml(inv) {
+    var rows = inv.items.map(function (it, i) {
+      return '<tr><td>' + toFaDigits(i + 1) + '</td><td>' + escapeHtml(it.name) + '</td>' +
+        '<td>' + formatNumber(it.qty) + '</td><td>' + formatMoney(it.price) + '</td>' +
+        '<td>' + formatMoney(it.qty * it.price) + '</td></tr>';
+    }).join('');
+    var discountLabel = inv.discountMode === 'percent'
+      ? 'تخفیف (' + formatNumber(inv.discountValue) + '٪)'
+      : 'تخفیف';
+    return '<div class="inv-head"><h3>' + escapeHtml(inv.shopName) + '</h3><p>فاکتور فروش</p></div>' +
+      '<div class="inv-meta">' +
+      '<span><strong>شماره فاکتور:</strong> ' + toFaDigits(inv.number) + '</span>' +
+      '<span><strong>تاریخ:</strong> ' + formatDateFa(inv.date) + '</span>' +
+      '<span><strong>مشتری:</strong> ' + escapeHtml(inv.customerName) + '</span>' +
+      (inv.customerPhone ? '<span><strong>تماس:</strong> ' + escapeHtml(inv.customerPhone) + '</span>' : '') +
+      '</div>' +
+      '<table><thead><tr><th>#</th><th>شرح کالا / خدمت</th><th>تعداد</th><th>قیمت واحد</th><th>مبلغ</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<div class="inv-totals">' +
+      '<div class="row"><span>جمع اقلام</span><span>' + formatMoney(inv.subtotal) + '</span></div>' +
+      '<div class="row"><span>' + discountLabel + '</span><span>− ' + formatMoney(inv.discount) + '</span></div>' +
+      '<div class="row"><span>مالیات / ارزش افزوده (' + formatNumber(inv.taxPercent) + '٪)</span><span>+ ' + formatMoney(inv.tax) + '</span></div>' +
+      '<div class="row grand"><span>مبلغ نهایی</span><span>' + formatMoney(inv.grandTotal) + '</span></div>' +
+      '</div>' +
+      '<div class="inv-foot">از خرید شما سپاسگزاریم 🌹</div>';
+  }
+
+  function viewInvoice(id) {
+    var inv = invoices.find(function (x) { return x.id === id; });
+    if (!inv) return;
+    viewedInvoiceId = id;
+    $('invoice-view').innerHTML = invoiceHtml(inv);
+    showSection('view-invoice-section');
+  }
+
+  $('back-to-list-btn').addEventListener('click', function () { showSection('invoices-section'); });
+  $('print-viewed-btn').addEventListener('click', function () { window.print(); });
+  $('download-viewed-btn').addEventListener('click', function () {
+    var inv = invoices.find(function (x) { return x.id === viewedInvoiceId; });
+    if (inv) downloadInvoiceCsv(inv);
+  });
+
+  $('print-current-btn').addEventListener('click', function () {
+    var inv = currentInvoiceData();
+    if (!inv.customerName) { showToast('نام مشتری را وارد کنید'); return; }
+    if (!inv.items.length) { showToast('حداقل یک قلم کالا اضافه کنید'); return; }
+    viewedInvoiceId = null;
+    $('invoice-view').innerHTML = invoiceHtml(inv);
+    showSection('view-invoice-section');
+    setTimeout(function () { window.print(); }, 150);
+  });
+
+  /* ---------- دانلود CSV ---------- */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function downloadInvoiceCsv(inv) {
+    var lines = [];
+    lines.push(csvCell('فاکتور فروش') + ',' + csvCell(inv.shopName));
+    lines.push(csvCell('شماره فاکتور') + ',' + inv.number);
+    lines.push(csvCell('تاریخ') + ',' + csvCell(inv.date));
+    lines.push(csvCell('مشتری') + ',' + csvCell(inv.customerName));
+    if (inv.customerPhone) lines.push(csvCell('تماس مشتری') + ',' + csvCell(inv.customerPhone));
+    lines.push('');
+    lines.push([csvCell('ردیف'), csvCell('نام کالا'), csvCell('تعداد'), csvCell('قیمت واحد (تومان)'), csvCell('مبلغ (تومان)')].join(','));
+    inv.items.forEach(function (it, i) {
+      lines.push([i + 1, csvCell(it.name), it.qty, Math.round(it.price), Math.round(it.qty * it.price)].join(','));
+    });
+    lines.push('');
+    lines.push(csvCell('جمع اقلام') + ',' + Math.round(inv.subtotal));
+    lines.push(csvCell('تخفیف') + ',' + Math.round(inv.discount));
+    lines.push(csvCell('مالیات') + ',' + Math.round(inv.tax));
+    lines.push(csvCell('مبلغ نهایی (تومان)') + ',' + Math.round(inv.grandTotal));
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'invoice-' + inv.number + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    showToast('فایل فاکتور دانلود شد');
+  }
+
+  $('download-current-btn').addEventListener('click', function () {
+    var inv = currentInvoiceData();
+    if (!inv.customerName) { showToast('نام مشتری را وارد کنید'); return; }
+    if (!inv.items.length) { showToast('حداقل یک قلم کالا اضافه کنید'); return; }
+    downloadInvoiceCsv(inv);
+  });
+
+  /* ---------- نام فروشگاه ---------- */
+  $('shop-name').addEventListener('change', function () {
+    saveJSON(LS_SHOP, $('shop-name').value.trim());
+  });
+
+  /* ---------- راه‌اندازی اولیه ---------- */
+  (function init() {
+    var savedShop = loadJSON(LS_SHOP, null);
+    if (savedShop) $('shop-name').value = savedShop;
+    $('invoice-date').value = todayISO();
+    $('invoice-number').value = nextInvoiceNumber();
+    renderCustomerSelect();
+    addItemRow();
+    recalc();
+  })();
+})();
+</script>
+</body>
+</html>

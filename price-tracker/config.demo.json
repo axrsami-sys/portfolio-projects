@@ -1,0 +1,13 @@
+{
+    "alerts_log": "demo_alerts.log",
+    "check_interval_seconds": 3600,
+    "history_db": "demo_history.db",
+    "price_selector": ".price_color",
+    "product_name": "A Light in the Attic \u2014 Books to Scrape (\u062f\u0645\u0648)",
+    "target_price": 60.0,
+    "telegram": {
+        "bot_token": "",
+        "chat_id": ""
+    },
+    "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+}
