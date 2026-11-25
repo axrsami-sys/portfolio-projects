@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پومودورو و لیست کارها | تمرکز</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273449;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --red: #ef4444; --green: #22c55e; --blue: #3b82f6; --amber: #f59e0b;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: linear-gradient(160deg, #0f172a, #1e1b4b 60%, #0f172a);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+  header p { color: var(--muted); font-size: .95rem; }
+  .card {
+    background: var(--card); border: 1px solid #334155;
+    border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  /* تایمر */
+  .modes { display: flex; gap: 8px; margin-bottom: 20px; }
+  .modes button {
+    flex: 1; padding: 10px 4px; border: none; border-radius: 10px;
+    background: var(--card2); color: var(--text); font-family: inherit;
+    font-size: .95rem; cursor: pointer; transition: .2s;
+  }
+  .modes button.active-focus { background: var(--red); }
+  .modes button.active-short { background: var(--green); }
+  .modes button.active-long { background: var(--blue); }
+  .ring-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 16px; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .ring-bg { fill: none; stroke: #334155; stroke-width: 10; }
+  .ring-fg { fill: none; stroke: var(--red); stroke-width: 10; stroke-linecap: round;
+    transition: stroke-dashoffset .5s linear, stroke .3s; }
+  .time-label {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .time-label .time { font-size: 3rem; font-weight: bold; direction: ltr; }
+  .time-label .state { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+  .controls { display: flex; gap: 10px; justify-content: center; }
+  .controls button {
+    padding: 12px 28px; border: none; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 1.05rem; font-weight: bold; transition: .2s;
+  }
+  #startBtn { background: var(--red); color: #fff; min-width: 130px; }
+  #startBtn:hover { filter: brightness(1.15); }
+  #resetBtn { background: var(--card2); color: var(--text); }
+  .cycles { text-align: center; color: var(--muted); margin-top: 14px; font-size: .95rem; }
+  .cycles b { color: var(--amber); }
+  .settings { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .settings label { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: 6px; }
+  .settings input {
+    width: 58px; padding: 6px; border-radius: 8px; border: 1px solid #475569;
+    background: var(--card2); color: var(--text); font-family: inherit; text-align: center;
+  }
+  /* لیست کارها */
+  .todo-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .todo-head h2 { font-size: 1.15rem; }
+  .todo-head span { color: var(--muted); font-size: .85rem; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .add-row input {
+    flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #475569;
+    background: var(--card2); color: var(--text); font-family: inherit; font-size: 1rem;
+  }
+  .add-row button {
+    padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer;
+    background: var(--green); color: #fff; font-family: inherit; font-weight: bold;
+  }
+  ul { list-style: none; }
+  ul li {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    background: var(--card2); border-radius: 10px; margin-bottom: 8px;
+  }
+  ul li.done span.task-text { text-decoration: line-through; color: var(--muted); }
+  ul li input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--green); cursor: pointer; }
+  ul li .task-text { flex: 1; word-break: break-word; }
+  ul li .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+  ul li .del:hover { color: var(--red); }
+  .empty { text-align: center; color: var(--muted); padding: 12px 0; font-size: .95rem; }
+  .clear-btn {
+    display: block; margin: 6px auto 0; background: none; border: none;
+    color: var(--muted); cursor: pointer; font-family: inherit; font-size: .85rem;
+  }
+  .clear-btn:hover { color: var(--red); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍅 پومودورو و لیست کارها</h1>
+    <p>۲۵ دقیقه تمرکز، ۵ دقیقه استراحت — کارهایت را هم همین‌جا بنویس</p>
+  </header>
+
+  <section class="card">
+    <div class="modes">
+      <button id="modeFocus" class="active-focus">🎯 تمرکز</button>
+      <button id="modeShort">☕ استراحت کوتاه</button>
+      <button id="modeLong">🌙 استراحت بلند</button>
+    </div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+        <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"></circle>
+      </svg>
+      <div class="time-label">
+        <div class="time" id="timeText">25:00</div>
+        <div class="state" id="stateText">آماده‌ای؟ شروع کن 💪</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="startBtn">▶ شروع</button>
+      <button id="resetBtn">↺ بازنشانی</button>
+    </div>
+    <div class="cycles">پومودوروهای کامل‌شده امروز: <b id="cycleCount">۰</b> 🍅</div>
+    <div class="settings">
+      <label>تمرکز <input type="number" id="focusMin" value="25" min="1" max="120"> دقیقه</label>
+      <label>استراحت کوتاه <input type="number" id="shortMin" value="5" min="1" max="30"> دقیقه</label>
+      <label>استراحت بلند <input type="number" id="longMin" value="15" min="1" max="60"> دقیقه</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="todo-head">
+      <h2>✅ لیست کارهای امروز</h2>
+      <span id="todoCount"></span>
+    </div>
+    <div class="add-row">
+      <input type="text" id="todoInput" placeholder="کار بعدی‌ات را بنویس… (Enter)" maxlength="120">
+      <button id="addBtn">＋ افزودن</button>
+    </div>
+    <ul id="todoList"></ul>
+    <p class="empty" id="emptyMsg">هنوز کاری ثبت نشده — اولین کارت را اضافه کن ✍️</p>
+    <button class="clear-btn" id="clearDoneBtn">حذف کارهای انجام‌شده</button>
+  </section>
+
+  <footer>همه داده‌ها فقط در مرورگر خودت (localStorage) ذخیره می‌شود — بدون سرور، بدون حساب کاربری.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const FA = "۰۱۲۳۴۵۶۷۸۹";
+const faNum = (n) => String(n).replace(/\d/g, (d) => FA[d]);
+const CIRC = 2 * Math.PI * 90; // محیط دایره پیشرفت
+
+/* ---------- تایمر پومودورو ---------- */
+let mode = "focus";           // focus | short | long
+let totalSeconds = 25 * 60;
+let remaining = totalSeconds;
+let timerId = null;
+let cyclesToday = Number(localStorage.getItem("pomo_cycles") || 0);
+let cycleDate = localStorage.getItem("pomo_date") || "";
+
+// شمارنده روزانه را با عوض شدن روز صفر کن
+const todayKey = new Date().toDateString();
+if (cycleDate !== todayKey) { cyclesToday = 0; cycleDate = todayKey; saveCycles(); }
+function saveCycles() {
+  localStorage.setItem("pomo_cycles", String(cyclesToday));
+  localStorage.setItem("pomo_date", cycleDate);
+}
+
+const MODE_MINUTES = { focus: () => +$("focusMin").value || 25,
+                       short: () => +$("shortMin").value || 5,
+                       long:  () => +$("longMin").value || 15 };
+const MODE_COLOR = { focus: "#ef4444", short: "#22c55e", long: "#3b82f6" };
+const MODE_LABEL = { focus: "تمرکز", short: "استراحت کوتاه", long: "استراحت بلند" };
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function render() {
+  $("timeText").textContent = fmt(remaining);
+  $("ringFg").style.strokeDasharray = CIRC;
+  $("ringFg").style.strokeDashoffset = CIRC * (1 - remaining / totalSeconds);
+  $("ringFg").style.stroke = MODE_COLOR[mode];
+  $("cycleCount").textContent = faNum(cyclesToday);
+  document.title = (timerId ? "⏳ " : "") + fmt(remaining) + " | پومودورو";
+}
+function setMode(next) {
+  stopTimer();
+  mode = next;
+  totalSeconds = MODE_MINUTES[mode]() * 60;
+  remaining = totalSeconds;
+  ["Focus", "Short", "Long"].forEach((k) => {
+    $("mode" + k).className = "";
+  });
+  $("modeFocus").classList.toggle("active-focus", mode === "focus");
+  $("modeShort").classList.toggle("active-short", mode === "short");
+  $("modeLong").classList.toggle("active-long", mode === "long");
+  $("stateText").textContent = "حالت " + MODE_LABEL[mode] + " — آماده‌ای؟";
+  $("startBtn").textContent = "▶ شروع";
+  render();
+}
+function beep(times) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < times; i++) {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      const t = ctx.currentTime + i * 0.35;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      osc.start(t); osc.stop(t + 0.32);
+    }
+  } catch (e) { /* صدا در دسترس نیست؛ مشکلی نیست */ }
+}
+function onFinish() {
+  stopTimer();
+  beep(3);
+  if (mode === "focus") {
+    cyclesToday++; saveCycles();
+    const next = (cyclesToday % 4 === 0) ? "long" : "short";
+    $("stateText").textContent = "آفرین! 🍅 یک پومودورو کامل شد — حالا " + MODE_LABEL[next];
+    setMode(next);
+  } else {
+    $("stateText").textContent = "استراحت تمام شد — برگرد سر کار 💪";
+    setMode("focus");
+  }
+  if (navigator.vibrate) navigator.vibrate(200);
+}
+function tick() {
+  remaining--;
+  if (remaining <= 0) { onFinish(); return; }
+  render();
+}
+function startTimer() {
+  if (timerId) return;
+  timerId = setInterval(tick, 1000);
+  $("startBtn").textContent = "⏸ توقف";
+  $("stateText").textContent = "در حال " + MODE_LABEL[mode] + "…";
+  render();
+}
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  $("startBtn").textContent = "▶ شروع";
+  render();
+}
+$("startBtn").addEventListener("click", () => (timerId ? stopTimer() : startTimer()));
+$("resetBtn").addEventListener("click", () => {
+  stopTimer();
+  remaining = totalSeconds;
+  $("stateText").textContent = "از اول شروع کن 🙂";
+  render();
+});
+$("modeFocus").addEventListener("click", () => setMode("focus"));
+$("modeShort").addEventListener("click", () => setMode("short"));
+$("modeLong").addEventListener("click", () => setMode("long"));
+["focusMin", "shortMin", "longMin"].forEach((id) =>
+  $(id).addEventListener("change", () => { if (!timerId) setMode(mode); })
+);
+
+/* ---------- لیست کارها ---------- */
+let todos = [];
+try { todos = JSON.parse(localStorage.getItem("pomo_todos") || "[]"); } catch (e) { todos = []; }
+function saveTodos() { localStorage.setItem("pomo_todos", JSON.stringify(todos)); }
+function renderTodos() {
+  const ul = $("todoList");
+  ul.innerHTML = "";
+  todos.forEach((t, i) => {
+    const li = document.createElement("li");
+    if (t.done) li.className = "done";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = !!t.done;
+    cb.addEventListener("change", () => { todos[i].done = cb.checked; saveTodos(); renderTodos(); });
+    const span = document.createElement("span");
+    span.className = "task-text"; span.textContent = t.text;
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "✕"; del.title = "حذف";
+    del.addEventListener("click", () => { todos.splice(i, 1); saveTodos(); renderTodos(); });
+    li.append(cb, span, del);
+    ul.appendChild(li);
+  });
+  const doneCount = todos.filter((t) => t.done).length;
+  $("todoCount").textContent = todos.length
+    ? faNum(doneCount) + " از " + faNum(todos.length) + " انجام شده"
+    : "";
+  $("emptyMsg").style.display = todos.length ? "none" : "block";
+}
+function addTodo() {
+  const text = $("todoInput").value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  $("todoInput").value = "";
+  saveTodos(); renderTodos();
+  $("todoInput").focus();
+}
+$("addBtn").addEventListener("click", addTodo);
+$("todoInput").addEventListener("keydown", (e) => { if (e.key === "Enter") addTodo(); });
+$("clearDoneBtn").addEventListener("click", () => {
+  todos = todos.filter((t) => !t.done);
+  saveTodos(); renderTodos();
+});
+
+render();
+renderTodos();
+</script>
+</body>
+</html>

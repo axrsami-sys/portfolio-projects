@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ماشین‌حساب رهن و اجاره</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh; color: #fff; padding: 20px;
+  }
+  .card {
+    max-width: 640px; margin: 0 auto; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15); border-radius: 20px;
+    padding: 28px; backdrop-filter: blur(8px);
+  }
+  h1 { font-size: 1.5rem; text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #bcd; font-size: .9rem; margin-bottom: 24px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tabs button {
+    flex: 1; padding: 12px; border: none; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,.12); color: #fff; font-family: inherit;
+    font-size: .95rem; transition: background .2s;
+  }
+  .tabs button.active { background: #f5a623; color: #222; font-weight: bold; }
+  label { display: block; margin: 14px 0 6px; font-size: .92rem; color: #dfe9f3; }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(0,0,0,.25); color: #fff; font-family: inherit; font-size: 1rem; direction: ltr;
+    text-align: right;
+  }
+  input:focus { outline: 2px solid #f5a623; }
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  input[type="range"] { flex: 1; accent-color: #f5a623; }
+  .range-val { min-width: 64px; text-align: center; background: rgba(255,255,255,.12);
+    padding: 6px 10px; border-radius: 10px; font-weight: bold; }
+  .hint { font-size: .82rem; color: #9fb3c8; margin-top: 4px; }
+  .result {
+    margin-top: 22px; background: rgba(245,166,35,.15); border: 1px solid #f5a623;
+    border-radius: 14px; padding: 18px; text-align: center;
+  }
+  .result .big { font-size: 1.9rem; font-weight: bold; color: #ffd166; margin: 6px 0; }
+  .result .detail { font-size: .9rem; color: #dfe9f3; line-height: 1.9; }
+  .presets { margin-top: 20px; }
+  .presets h3 { font-size: .95rem; margin-bottom: 10px; color: #dfe9f3; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .preset-grid button {
+    padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08); color: #fff; font-family: inherit; cursor: pointer;
+  }
+  .preset-grid button:hover { background: rgba(255,255,255,.18); }
+  .note { margin-top: 20px; font-size: .8rem; color: #9fb3c8; line-height: 1.9; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏠 ماشین‌حساب رهن و اجاره</h1>
+  <p class="subtitle">تبدیل رهن به اجاره و برعکس — با نرخ رایج بازار</p>
+
+  <div class="tabs">
+    <button id="tabDeposit" class="active" onclick="switchTab('deposit')">رهن ← اجاره</button>
+    <button id="tabRent" onclick="switchTab('rent')">اجاره ← رهن</button>
+    <button id="tabSplit" onclick="switchTab('split')">ترکیب رهن + اجاره</button>
+  </div>
+
+  <label for="rate">نرخ تبدیل (درصد ماهانه هر ۱ میلیون تومان رهن)</label>
+  <div class="range-row">
+    <input type="range" id="rate" min="1" max="6" step="0.1" value="3" oninput="updateRate(); calc();">
+    <span class="range-val" id="rateVal">۳٪</span>
+  </div>
+  <p class="hint">نرخ رایج بازار معمولاً ۳٪ است؛ یعنی هر ۱ میلیون تومان رهن ≈ ۳۰ هزار تومان اجاره ماهانه.</p>
+
+  <!-- تب ۱: رهن به اجاره -->
+  <div id="panel-deposit">
+    <label for="depositInput">مبلغ رهن (تومان)</label>
+    <input type="number" id="depositInput" value="300000000" min="0" oninput="calc()">
+    <p class="hint" id="depositFa"></p>
+  </div>
+
+  <!-- تب ۲: اجاره به رهن -->
+  <div id="panel-rent" class="hidden">
+    <label for="rentInput">اجاره ماهانه (تومان)</label>
+    <input type="number" id="rentInput" value="9000000" min="0" oninput="calc()">
+    <p class="hint" id="rentFa"></p>
+  </div>
+
+  <!-- تب ۳: ترکیب -->
+  <div id="panel-split" class="hidden">
+    <label for="totalInput">ارزش کل (رهن کامل) به تومان</label>
+    <input type="number" id="totalInput" value="500000000" min="0" oninput="calc()">
+    <p class="hint" id="totalFa"></p>
+    <label for="paidDeposit">رهنی که پرداخت می‌کنید (تومان)</label>
+    <input type="number" id="paidDeposit" value="200000000" min="0" oninput="calc()">
+    <p class="hint" id="paidFa"></p>
+  </div>
+
+  <div class="result" id="resultBox">
+    <div id="resultLabel">اجاره ماهانه معادل</div>
+    <div class="big" id="resultValue">—</div>
+    <div class="detail" id="resultDetail"></div>
+  </div>
+
+  <div class="presets">
+    <h3>مثال‌های آماده</h3>
+    <div class="preset-grid">
+      <button onclick="preset('deposit', 100000000)">رهن ۱۰۰ میلیون</button>
+      <button onclick="preset('deposit', 300000000)">رهن ۳۰۰ میلیون</button>
+      <button onclick="preset('rent', 5000000)">اجاره ۵ میلیون</button>
+      <button onclick="preset('rent', 15000000)">اجاره ۱۵ میلیون</button>
+    </div>
+  </div>
+
+  <p class="note">
+    این محاسبه بر اساس عرف رایج بازار (۳٪ ماهانه) است و نرخ واقعی در هر شهر و محله
+    می‌تواند متفاوت باشد. مبلغ نهایی را حتماً با مشاور املاک محل هماهنگ کنید.
+  </p>
+</div>
+
+<script>
+const faDigits = n => Number(n).toLocaleString('fa-IR');
+const faMoney = n => faDigits(Math.round(n)) + ' تومان';
+
+let mode = 'deposit';
+
+function toFaWords(n) {
+  if (!n || n <= 0) return '';
+  const units = ['', 'هزار', 'میلیون', 'میلیارد'];
+  let parts = [], i = 0, x = Math.round(n);
+  while (x > 0) { const r = x % 1000; if (r) parts.unshift(faDigits(r) + (units[i] ? ' ' + units[i] : '')); x = Math.floor(x / 1000); i++; }
+  return parts.join(' و ') + ' تومان';
+}
+
+function updateRate() {
+  document.getElementById('rateVal').textContent = faDigits(document.getElementById('rate').value) + '٪';
+}
+
+function switchTab(next) {
+  mode = next;
+  ['deposit', 'rent', 'split'].forEach(m => {
+    document.getElementById('panel-' + m).classList.toggle('hidden', m !== next);
+    document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('active', m === next);
+  });
+  calc();
+}
+
+function preset(kind, value) {
+  switchTab(kind);
+  document.getElementById(kind === 'deposit' ? 'depositInput' : 'rentInput').value = value;
+  calc();
+}
+
+function calc() {
+  const rate = parseFloat(document.getElementById('rate').value) / 100;
+  const label = document.getElementById('resultLabel');
+  const value = document.getElementById('resultValue');
+  const detail = document.getElementById('resultDetail');
+
+  if (mode === 'deposit') {
+    const deposit = parseFloat(document.getElementById('depositInput').value) || 0;
+    document.getElementById('depositFa').textContent = toFaWords(deposit);
+    const rent = deposit * rate;
+    label.textContent = 'اجاره ماهانه معادل';
+    value.textContent = faMoney(rent);
+    detail.innerHTML = `رهن ${faMoney(deposit)} با نرخ ${faDigits(document.getElementById('rate').value)}٪<br>اجاره سالانه: ${faMoney(rent * 12)}`;
+  } else if (mode === 'rent') {
+    const rent = parseFloat(document.getElementById('rentInput').value) || 0;
+    document.getElementById('rentFa').textContent = toFaWords(rent);
+    const deposit = rate > 0 ? rent / rate : 0;
+    label.textContent = 'رهن کامل معادل';
+    value.textContent = faMoney(deposit);
+    detail.innerHTML = `اجاره ماهانه ${faMoney(rent)} با نرخ ${faDigits(document.getElementById('rate').value)}٪<br>یعنی هر ۱ میلیون تومان رهن ≈ ${faMoney(1000000 * rate)} اجاره`;
+  } else {
+    const total = parseFloat(document.getElementById('totalInput').value) || 0;
+    const paid = parseFloat(document.getElementById('paidDeposit').value) || 0;
+    document.getElementById('totalFa').textContent = toFaWords(total);
+    document.getElementById('paidFa').textContent = toFaWords(paid);
+    const rest = Math.max(total - paid, 0);
+    const rent = rest * rate;
+    label.textContent = 'اجاره ماهانه برای باقی‌مانده رهن';
+    value.textContent = faMoney(rent);
+    detail.innerHTML = `رهن کامل: ${faMoney(total)}<br>پرداخت شما: ${faMoney(paid)} — باقی‌مانده: ${faMoney(rest)}<br>با نرخ ${faDigits(document.getElementById('rate').value)}٪ اجاره ماهانه ${faMoney(rent)} می‌شود`;
+  }
+}
+
+updateRate();
+calc();
+</script>
+</body>
+</html>

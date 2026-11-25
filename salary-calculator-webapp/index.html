@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ماشین‌حساب حقوق و دستمزد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0f766e 0%, #134e4a 55%, #042f2e 100%);
+    min-height: 100vh; color: #1f2937; padding: 24px 12px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+  header { text-align: center; color: #fff; margin-bottom: 24px; }
+  header h1 { font-size: 1.7rem; font-weight: 800; }
+  header p { opacity: .85; margin-top: 6px; font-size: .95rem; }
+  .card {
+    background: #fff; border-radius: 18px; padding: 22px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.25); margin-bottom: 18px;
+  }
+  .card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; color: #0f766e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  label { display: block; font-size: .88rem; font-weight: 500; margin-bottom: 5px; color: #374151; }
+  label small { color: #6b7280; font-weight: 400; }
+  input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 10px;
+    font-family: inherit; font-size: 1rem; direction: ltr; text-align: right;
+    transition: border-color .15s;
+  }
+  input:focus { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15,118,110,.15); }
+  .hint { font-size: .8rem; color: #6b7280; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  button {
+    font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+    border: none; border-radius: 12px; padding: 12px 26px; transition: transform .1s, opacity .15s;
+  }
+  button:active { transform: scale(.97); }
+  .btn-primary { background: #0f766e; color: #fff; flex: 1; min-width: 180px; }
+  .btn-primary:hover { background: #0d6b62; }
+  .btn-ghost { background: #e5e7eb; color: #374151; }
+  .btn-ghost:hover { background: #d1d5db; }
+  #result { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table tr { border-bottom: 1px solid #e5e7eb; }
+  table tr:last-child { border-bottom: none; }
+  table td { padding: 10px 4px; }
+  table td:last-child { text-align: left; font-weight: 700; direction: ltr; }
+  .pos { color: #059669; } .neg { color: #dc2626; }
+  .net-row td { font-size: 1.2rem; font-weight: 800; color: #0f766e; border-top: 2px solid #0f766e; }
+  .net-box {
+    background: #ecfdf5; border: 2px solid #0f766e; border-radius: 14px;
+    text-align: center; padding: 18px; margin-top: 16px;
+  }
+  .net-box .label { font-size: .95rem; color: #065f46; }
+  .net-box .value { font-size: 2rem; font-weight: 800; color: #0f766e; direction: ltr; }
+  .net-box .sub { font-size: .85rem; color: #6b7280; margin-top: 4px; }
+  details { margin-top: 14px; font-size: .9rem; }
+  details summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+  details p { color: #4b5563; line-height: 1.9; margin-top: 8px; }
+  .disclaimer {
+    font-size: .8rem; color: #6b7280; line-height: 1.8; text-align: center; margin-top: 6px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    header { color: #000; } .actions, .disclaimer { display: none; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💰 ماشین‌حساب حقوق و دستمزد</h1>
+    <p>محاسبه خالص دریافتی ماهانه با بیمه، مالیات، اضافه‌کار و حق اولاد</p>
+  </header>
+
+  <div class="card">
+    <h2>📋 اطلاعات حقوق</h2>
+    <div class="grid">
+      <div>
+        <label for="base">حقوق پایه ماهانه (تومان)</label>
+        <input type="number" id="base" value="20000000" min="0">
+      </div>
+      <div>
+        <label for="minWage">حداقل حقوق ماهانه (تومان) <small>— مبنای حق اولاد</small></label>
+        <input type="number" id="minWage" value="15000000" min="0">
+      </div>
+      <div>
+        <label for="housing">حق مسکن (تومان)</label>
+        <input type="number" id="housing" value="900000" min="0">
+      </div>
+      <div>
+        <label for="food">بن کارگری / خواربار (تومان)</label>
+        <input type="number" id="food" value="1400000" min="0">
+      </div>
+      <div>
+        <label for="children">تعداد فرزند</label>
+        <input type="number" id="children" value="0" min="0" max="10">
+      </div>
+      <div>
+        <label for="overtime">ساعت اضافه‌کار در ماه</label>
+        <input type="number" id="overtime" value="0" min="0">
+        <div class="hint">نرخ هر ساعت اضافه‌کار = ۱٫۴ × (حقوق پایه ÷ ۲۲۰)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ نرخ‌ها <small style="color:#6b7280;font-weight:400">— قابل ویرایش، مطابق بخشنامه سال جاری تنظیم کنید</small></h2>
+    <div class="grid">
+      <div>
+        <label for="insuranceRate">سهم بیمه کارمند (٪)</label>
+        <input type="number" id="insuranceRate" value="7" min="0" max="30" step="0.5">
+      </div>
+      <div>
+        <label for="taxExempt">معافیت مالیاتی ماهانه (تومان)</label>
+        <input type="number" id="taxExempt" value="24000000" min="0">
+      </div>
+      <div>
+        <label for="taxRate1">نرخ مالیات پلکان اول (٪)</label>
+        <input type="number" id="taxRate1" value="10" min="0" max="100">
+      </div>
+      <div>
+        <label for="taxLimit1">سقف پلکان اول مالیات (تومان)</label>
+        <input type="number" id="taxLimit1" value="30000000" min="0">
+      </div>
+      <div>
+        <label for="taxRate2">نرخ مالیات پلکان دوم (٪)</label>
+        <input type="number" id="taxRate2" value="15" min="0" max="100">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="calculate()">🧮 محاسبه حقوق</button>
+      <button class="btn-ghost" onclick="resetDefaults()">↺ بازنشانی نرخ‌ها</button>
+      <button class="btn-ghost" onclick="window.print()">🖨 چاپ نتیجه</button>
+    </div>
+  </div>
+
+  <div class="card" id="result">
+    <h2>📊 نتیجه محاسبه</h2>
+    <table id="breakdown"></table>
+    <div class="net-box">
+      <div class="label">خالص دریافتی ماهانه</div>
+      <div class="value" id="netValue">۰ تومان</div>
+      <div class="sub" id="netSub"></div>
+    </div>
+    <details>
+      <summary>نحوه محاسبه</summary>
+      <p id="howto"></p>
+    </details>
+  </div>
+
+  <p class="disclaimer">
+    نرخ‌های پیش‌فرض صرفاً مقادیر نمونه هستند و ممکن است با بخشنامه سال جاری متفاوت باشند؛
+    پیش از استفاده رسمی، نرخ بیمه و مالیات را با آخرین بخشنامه سازمان تأمین اجتماعی و سازمان امور مالیاتی تطبیق دهید.
+    این ابزار جنبه اطلاع‌رسانی دارد و جایگزین محاسبه حسابداری نیست.
+  </p>
+</div>
+
+<script>
+const fa = n => Math.round(n).toLocaleString("fa-IR");
+const num = id => parseFloat(document.getElementById(id).value) || 0;
+
+const DEFAULTS = {
+  insuranceRate: 7, taxExempt: 24000000,
+  taxRate1: 10, taxLimit1: 30000000, taxRate2: 15
+};
+
+function resetDefaults() {
+  Object.entries(DEFAULTS).forEach(([k, v]) => document.getElementById(k).value = v);
+  calculate();
+}
+
+function calculate() {
+  const base = num("base"), minWage = num("minWage");
+  const housing = num("housing"), food = num("food");
+  const children = Math.max(0, Math.floor(num("children")));
+  const overtimeHours = num("overtime");
+  const insRate = num("insuranceRate") / 100;
+  const taxExempt = num("taxExempt");
+  const taxRate1 = num("taxRate1") / 100, taxLimit1 = num("taxLimit1");
+  const taxRate2 = num("taxRate2") / 100;
+
+  // اقلام حقوق
+  const childAllowance = children * minWage * 0.10;      // حق اولاد: ۱۰٪ حداقل حقوق برای هر فرزند
+  const hourlyWage = base / 220;                          // مزد هر ساعت کار عادی
+  const overtimePay = overtimeHours * hourlyWage * 1.4;   // اضافه‌کار با ضریب ۱٫۴
+  const gross = base + housing + food + childAllowance + overtimePay;
+
+  // بیمه سهم کارمند: ۷٪ حقوق پایه + حق مسکن + بن (حق اولاد مشمول بیمه نیست)
+  const insuranceBase = base + housing + food;
+  const insurance = insuranceBase * insRate;
+
+  // مالیات: مشمول = ناخالص − بیمه − معافیت؛ دو پلکان
+  const taxable = Math.max(0, gross - insurance - taxExempt);
+  const inBracket1 = Math.min(taxable, taxLimit1);
+  const inBracket2 = Math.max(0, taxable - taxLimit1);
+  const tax = inBracket1 * taxRate1 + inBracket2 * taxRate2;
+
+  const net = gross - insurance - tax;
+
+  // عیدی و پاداش پایان سال (تخمینی): دو برابر حقوق پایه، حداکثر سه برابر حداقل حقوق
+  const eidi = Math.min(base * 2, minWage * 3);
+
+  const rows = [
+    ["حقوق پایه", base, "pos"],
+    ["حق مسکن", housing, "pos"],
+    ["بن کارگری", food, "pos"],
+    [`حق اولاد (${fa(children)} فرزند)`, childAllowance, "pos"],
+    [`اضافه‌کار (${fa(overtimeHours)} ساعت)`, overtimePay, "pos"],
+    ["جمع ناخالص", gross, ""],
+    [`بیمه سهم کارمند (${fa(insRate * 100)}٪)`, -insurance, "neg"],
+    ["مالیات", -tax, "neg"],
+  ];
+  document.getElementById("breakdown").innerHTML = rows.map(([label, v, cls]) =>
+    `<tr><td>${label}</td><td class="${cls}">${v < 0 ? "−" : "+"} ${fa(Math.abs(v))} تومان</td></tr>`
+  ).join("");
+
+  document.getElementById("netValue").textContent = fa(net) + " تومان";
+  document.getElementById("netSub").textContent =
+    `عیدی و پاداش پایان سال (تخمینی): ${fa(eidi)} تومان  •  ` +
+    `سهم بیمه از حقوق: ${fa(insurance)} تومان  •  مالیات: ${fa(tax)} تومان`;
+
+  document.getElementById("howto").textContent =
+    `مزد هر ساعت: ${fa(hourlyWage)} تومان (حقوق پایه ÷ ۲۲۰). ` +
+    `اضافه‌کار: ${fa(overtimeHours)} ساعت × ${fa(hourlyWage * 1.4)} تومان. ` +
+    `حق اولاد: ${fa(children)} فرزند × ۱۰٪ حداقل حقوق (${fa(minWage * 0.10)} تومان برای هر فرزند). ` +
+    `بیمه کارمند: ${fa(insRate * 100)}٪ × (حقوق پایه + حق مسکن + بن) = ${fa(insurance)} تومان. ` +
+    `مالیات: مبلغ مشمول ${fa(taxable)} تومان پس از کسر بیمه و معافیت ${fa(taxExempt)} تومانی؛ ` +
+    `پلکان اول ${fa(inBracket1)} تومان با نرخ ${fa(taxRate1 * 100)}٪ و پلکان دوم ${fa(inBracket2)} تومان با نرخ ${fa(taxRate2 * 100)}٪.`;
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+
+  // ذخیره ورودی‌ها در مرورگر
+  try {
+    localStorage.setItem("salaryCalc", JSON.stringify({
+      base, minWage, housing, food, children, overtimeHours,
+      insuranceRate: insRate * 100, taxExempt,
+      taxRate1: taxRate1 * 100, taxLimit1, taxRate2: taxRate2 * 100
+    }));
+  } catch (e) { /* مرورگر خصوصی: ذخیره انجام نمی‌شود */ }
+}
+
+// بازیابی ورودی‌های ذخیره‌شده
+try {
+  const saved = JSON.parse(localStorage.getItem("salaryCalc") || "null");
+  if (saved) Object.entries(saved).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+} catch (e) { /* نادیده بگیر */ }
+</script>
+</body>
+</html>
