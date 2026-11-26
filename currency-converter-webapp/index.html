@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مبدل ارز | تومان، دلار، یورو و بیشتر</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --ink:#1a2233; --muted:#667085; --accent:#0e7490; --accent-soft:#e0f2fe; --line:#e4e7ec; --good:#15803d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Tahoma, Vazirmatn, sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; padding:24px 12px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  header { text-align:center; margin-bottom:20px; }
+  header h1 { font-size:1.5rem; margin-bottom:6px; }
+  header p { color:var(--muted); font-size:.9rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(16,24,40,.05); }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  input[type=number], input[type=text], select { width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:1rem; font-family:inherit; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--accent); border-color:var(--accent); }
+  .row { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:end; }
+  .swap { background:var(--accent-soft); border:1px solid var(--line); border-radius:50%; width:44px; height:44px; font-size:1.2rem; cursor:pointer; margin-bottom:2px; }
+  .swap:hover { background:#bae6fd; }
+  .result { text-align:center; padding:18px 10px; background:var(--accent-soft); border-radius:12px; margin-top:16px; }
+  .result .num { font-size:1.7rem; font-weight:700; color:var(--accent); }
+  .result .unit { color:var(--muted); font-size:.9rem; }
+  .rate-line { text-align:center; color:var(--muted); font-size:.85rem; margin-top:10px; }
+  .btn { width:100%; padding:12px; border:none; border-radius:10px; font-size:1rem; font-family:inherit; cursor:pointer; background:var(--accent); color:#fff; margin-top:14px; }
+  .btn:hover { background:#155e75; }
+  .btn.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  th { color:var(--muted); font-weight:400; }
+  .rate-input { width:130px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font-family:inherit; text-align:left; direction:ltr; }
+  .hist { list-style:none; font-size:.9rem; }
+  .hist li { padding:8px 4px; border-bottom:1px dashed var(--line); display:flex; justify-content:space-between; gap:8px; }
+  .hist li span:last-child { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+  .note { font-size:.8rem; color:var(--muted); line-height:1.8; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab { flex:1; padding:10px; border:1px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; font-family:inherit; font-size:.95rem; }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .hidden { display:none; }
+  @media (max-width:480px){ .row{grid-template-columns:1fr; } .swap{margin:0 auto; transform:rotate(90deg);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💱 مبدل ارز</h1>
+    <p>تبدیل تومان، دلار، یورو، درهم، لیر، پوند و یوان — با نرخ‌های قابل ویرایش</p>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabConvert" onclick="showTab('convert')">تبدیل ارز</button>
+      <button class="tab" id="tabRates" onclick="showTab('rates')">ویرایش نرخ‌ها</button>
+    </div>
+
+    <div id="paneConvert">
+      <div class="row">
+        <div>
+          <label for="amount">مبلغ</label>
+          <input type="number" id="amount" value="100" min="0" step="any" oninput="convert()">
+        </div>
+        <button class="swap" onclick="swapCurrencies()" title="جابه‌جایی">⇄</button>
+        <div>
+          <label for="fromCur">از ارز</label>
+          <select id="fromCur" onchange="convert()"></select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="toCur">به ارز</label>
+        <select id="toCur" onchange="convert()"></select>
+      </div>
+      <div class="result">
+        <div class="num" id="resultNum">—</div>
+        <div class="unit" id="resultUnit"></div>
+      </div>
+      <div class="rate-line" id="rateLine"></div>
+      <button class="btn" onclick="convert(true)">تبدیل و ذخیره در تاریخچه</button>
+      <button class="btn ghost" onclick="fetchLiveRates()">🌐 دریافت نرخ روز (اینترنتی)</button>
+      <p class="note" id="liveNote" style="margin-top:8px"></p>
+    </div>
+
+    <div id="paneRates" class="hidden">
+      <p class="note" style="margin-bottom:12px">نرخ هر واحد ارز به <b>تومان</b> است. نرخ‌ها در مرورگر شما ذخیره می‌شوند و با بستن صفحه از بین نمی‌روند.</p>
+      <table>
+        <thead><tr><th>ارز</th><th>نرخ (تومان)</th></tr></thead>
+        <tbody id="ratesBody"></tbody>
+      </table>
+      <button class="btn" onclick="saveRates()">💾 ذخیره نرخ‌ها</button>
+      <button class="btn ghost" onclick="resetRates()">بازنشانی به نرخ‌های پیش‌فرض</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem; margin-bottom:10px">🕘 تاریخچه تبدیل</h2>
+    <ul class="hist" id="history"></ul>
+    <button class="btn ghost" onclick="clearHistory()">پاک کردن تاریخچه</button>
+  </div>
+
+  <p class="note" style="text-align:center">نرخ‌های پیش‌فرض صرفاً نمونه هستند؛ برای استفاده واقعی، نرخ روز را وارد یا با دکمه «دریافت نرخ روز» به‌روز کنید.</p>
+</div>
+
+<script>
+const CURRENCIES = [
+  { code: "IRT", name: "تومان", symbol: "تومان", defaultRate: 1 },
+  { code: "USD", name: "دلار آمریکا", symbol: "$", defaultRate: 92000 },
+  { code: "EUR", name: "یورو", symbol: "€", defaultRate: 98500 },
+  { code: "AED", name: "درهم امارات", symbol: "د.إ", defaultRate: 25000 },
+  { code: "TRY", name: "لیر ترکیه", symbol: "₺", defaultRate: 2700 },
+  { code: "GBP", name: "پوند انگلیس", symbol: "£", defaultRate: 117000 },
+  { code: "CNY", name: "یوان چین", symbol: "¥", defaultRate: 12900 },
+];
+const LS_RATES = "currencyConverterRates";
+const LS_HISTORY = "currencyConverterHistory";
+
+function loadRates() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_RATES) || "{}");
+    const rates = {};
+    CURRENCIES.forEach(c => rates[c.code] = Number(saved[c.code]) > 0 ? Number(saved[c.code]) : c.defaultRate);
+    return rates;
+  } catch (e) { return Object.fromEntries(CURRENCIES.map(c => [c.code, c.defaultRate])); }
+}
+let rates = loadRates();
+
+const faNum = n => Number(n).toLocaleString("fa-IR", { maximumFractionDigits: 2 });
+
+function fillSelects() {
+  ["fromCur", "toCur"].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`).join("");
+  });
+  document.getElementById("fromCur").value = "USD";
+  document.getElementById("toCur").value = "IRT";
+}
+
+function renderRatesTable() {
+  document.getElementById("ratesBody").innerHTML = CURRENCIES.map(c => `
+    <tr><td>${c.name} (${c.code})</td>
+    <td><input class="rate-input" type="number" min="0" step="any" data-code="${c.code}" value="${rates[c.code]}"></td></tr>`).join("");
+}
+
+function convert(save) {
+  const amount = parseFloat(document.getElementById("amount").value);
+  const from = document.getElementById("fromCur").value;
+  const to = document.getElementById("toCur").value;
+  if (isNaN(amount) || amount < 0) { document.getElementById("resultNum").textContent = "مبلغ معتبر وارد کنید"; return; }
+  const inToman = amount * rates[from];
+  const result = inToman / rates[to];
+  const toCur = CURRENCIES.find(c => c.code === to);
+  document.getElementById("resultNum").textContent = faNum(result) + " " + toCur.name;
+  document.getElementById("resultUnit").textContent = `${faNum(amount)} ${CURRENCIES.find(c => c.code === from).name} = ${faNum(result)} ${toCur.name}`;
+  const unitRate = rates[from] / rates[to];
+  document.getElementById("rateLine").textContent = `۱ ${CURRENCIES.find(c => c.code === from).name} = ${faNum(unitRate)} ${toCur.name}`;
+  if (save) addHistory(amount, from, result, to);
+}
+
+function swapCurrencies() {
+  const f = document.getElementById("fromCur"), t = document.getElementById("toCur");
+  [f.value, t.value] = [t.value, f.value];
+  convert();
+}
+
+function saveRates() {
+  document.querySelectorAll(".rate-input").forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (!isNaN(v) && v > 0) rates[inp.dataset.code] = v;
+  });
+  localStorage.setItem(LS_RATES, JSON.stringify(rates));
+  renderRatesTable(); convert();
+  alert("نرخ‌ها ذخیره شد ✅");
+}
+
+function resetRates() {
+  rates = Object.fromEntries(CURRENCIES.map(c => [c.code, c.defaultRate]));
+  localStorage.setItem(LS_RATES, JSON.stringify(rates));
+  renderRatesTable(); convert();
+}
+
+function showTab(name) {
+  document.getElementById("paneConvert").classList.toggle("hidden", name !== "convert");
+  document.getElementById("paneRates").classList.toggle("hidden", name !== "rates");
+  document.getElementById("tabConvert").classList.toggle("active", name === "convert");
+  document.getElementById("tabRates").classList.toggle("active", name === "rates");
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(LS_HISTORY) || "[]"); } catch (e) { return []; }
+}
+function renderHistory() {
+  const h = loadHistory();
+  document.getElementById("history").innerHTML = h.length
+    ? h.map(x => `<li><span>${faNum(x.amount)} ${x.from} ← ${faNum(x.result)} ${x.to}</span><span>${x.time}</span></li>`).join("")
+    : "<li>هنوز تبدیلی ثبت نشده است.</li>";
+}
+function addHistory(amount, from, result, to) {
+  const h = loadHistory();
+  h.unshift({ amount, from: CURRENCIES.find(c => c.code === from).name, result: Math.round(result * 100) / 100, to: CURRENCIES.find(c => c.code === to).name, time: new Date().toLocaleString("fa-IR") });
+  localStorage.setItem(LS_HISTORY, JSON.stringify(h.slice(0, 20)));
+  renderHistory();
+}
+function clearHistory() { localStorage.removeItem(LS_HISTORY); renderHistory(); }
+
+async function fetchLiveRates() {
+  const note = document.getElementById("liveNote");
+  note.textContent = "در حال دریافت نرخ روز…";
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const usdToToman = rates.USD; // تومان به‌عنوان مرجع دستی می‌ماند
+    ["EUR", "AED", "TRY", "GBP", "CNY"].forEach(code => {
+      if (data.rates && data.rates[code]) rates[code] = Math.round(data.rates[code] * usdToToman);
+    });
+    localStorage.setItem(LS_RATES, JSON.stringify(rates));
+    renderRatesTable(); convert();
+    note.textContent = "✅ نرخ‌ها بر اساس دلار " + faNum(usdToToman) + " تومان به‌روز شد. (نرخ دلار را دستی وارد کنید)";
+  } catch (e) {
+    note.textContent = "⚠️ دریافت نرخ اینترنتی ممکن نشد؛ نرخ‌های دستی فعلی استفاده می‌شوند.";
+  }
+}
+
+fillSelects();
+renderRatesTable();
+renderHistory();
+convert();
+</script>
+</body>
+</html>
