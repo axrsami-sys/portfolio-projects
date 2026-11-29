@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مبدل واحد | تبدیل طول، وزن، دما، حجم، مساحت و سرعت</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f766e, #134e4a 60%, #042f2e);
+    min-height: 100vh;
+    color: #f0fdfa;
+    padding: 24px 16px 48px;
+  }
+  .container { max-width: 640px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  header p { color: #99f6e4; font-size: 0.95rem; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tab {
+    border: 1px solid #2dd4bf;
+    background: rgba(255,255,255,0.06);
+    color: #ccfbf1;
+    padding: 12px 6px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .tab:hover { background: rgba(45,212,191,0.2); }
+  .tab.active { background: #14b8a6; color: #042f2e; font-weight: bold; }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(45,212,191,0.35);
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(4px);
+  }
+  label { display: block; font-size: 0.9rem; color: #99f6e4; margin-bottom: 6px; }
+  input[type="number"], select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #2dd4bf;
+    background: #042f2e;
+    color: #f0fdfa;
+    font-family: inherit;
+    font-size: 1.05rem;
+  }
+  input[type="number"]:focus, select:focus { outline: 2px solid #5eead4; }
+  .row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+  .swap {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid #2dd4bf;
+    background: #14b8a6;
+    color: #042f2e;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .swap:hover { background: #2dd4bf; }
+  .result {
+    margin-top: 18px;
+    background: #042f2e;
+    border: 1px solid #14b8a6;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result .value { font-size: 1.7rem; font-weight: bold; color: #5eead4; word-break: break-all; }
+  .result .formula { font-size: 0.85rem; color: #99f6e4; margin-top: 6px; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #2dd4bf;
+    background: transparent;
+    color: #ccfbf1;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .actions button:hover { background: rgba(45,212,191,0.2); }
+  .quick { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick button {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #2dd4bf;
+    background: transparent;
+    color: #99f6e4;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .quick button:hover { background: rgba(45,212,191,0.2); color: #f0fdfa; }
+  h2 { font-size: 1.05rem; margin: 26px 0 10px; color: #5eead4; }
+  .history { list-style: none; }
+  .history li {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(45,212,191,0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .history li:hover { background: rgba(45,212,191,0.15); }
+  .history .empty { color: #99f6e4; text-align: center; border: none; background: none; cursor: default; }
+  .clear { background: none; border: none; color: #fda4af; font-family: inherit; font-size: 0.85rem; cursor: pointer; float: left; }
+  footer { text-align: center; color: #5eead4; font-size: 0.8rem; margin-top: 28px; opacity: 0.8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🔄 مبدل واحد</h1>
+    <p>تبدیل سریع طول، وزن، دما، حجم، مساحت و سرعت — بدون اینترنت</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="fromUnit">از واحد</label>
+        <select id="fromUnit"></select>
+      </div>
+      <button class="swap" id="swapBtn" title="جابه‌جایی واحدها">⇄</button>
+      <div>
+        <label for="toUnit">به واحد</label>
+        <select id="toUnit"></select>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <label for="amount">مقدار</label>
+      <input type="number" id="amount" value="1" step="any" min="0" inputmode="decimal">
+    </div>
+
+    <div class="result">
+      <div class="value" id="resultValue">—</div>
+      <div class="formula" id="resultFormula"></div>
+    </div>
+
+    <div class="actions">
+      <button id="copyBtn">📋 کپی نتیجه</button>
+      <button id="reverseBtn">🔁 تبدیل برعکس</button>
+    </div>
+
+    <div class="quick" id="quickValues"></div>
+  </div>
+
+  <h2>🕘 تبدیل‌های اخیر <button class="clear" id="clearHistory">پاک کردن</button></h2>
+  <ul class="history" id="historyList"></ul>
+
+  <footer>همه تبدیل‌ها در مرورگر شما انجام می‌شود؛ داده‌ای ارسال نمی‌شود.</footer>
+</div>
+
+<script>
+"use strict";
+
+/* هر دسته یک واحد پایه دارد؛ factor یعنی چند واحد پایه در یک واحد است.
+   دما استثناست چون تبدیل آن خطی با جابه‌جایی است، پس جداگانه محاسبه می‌شود. */
+const CATEGORIES = {
+  length: {
+    label: "📏 طول", base: "متر",
+    units: [
+      ["m", "متر", 1], ["km", "کیلومتر", 1000], ["cm", "سانتی‌متر", 0.01],
+      ["mm", "میلی‌متر", 0.001], ["mi", "مایل", 1609.344],
+      ["yd", "یارد", 0.9144], ["ft", "فوت", 0.3048], ["in", "اینچ", 0.0254]
+    ]
+  },
+  weight: {
+    label: "⚖️ وزن", base: "کیلوگرم",
+    units: [
+      ["kg", "کیلوگرم", 1], ["g", "گرم", 0.001], ["t", "تن", 1000],
+      ["lb", "پوند", 0.45359237], ["oz", "اونس", 0.028349523125]
+    ]
+  },
+  temperature: {
+    label: "🌡️ دما", base: "سلسیوس",
+    units: [["c", "سلسیوس (°C)", 0], ["f", "فارنهایت (°F)", 0], ["k", "کلوین (K)", 0]]
+  },
+  volume: {
+    label: "🧴 حجم", base: "لیتر",
+    units: [
+      ["l", "لیتر", 1], ["ml", "میلی‌لیتر", 0.001], ["m3", "متر مکعب", 1000],
+      ["cm3", "سانتی‌متر مکعب", 0.001], ["gal", "گالن آمریکایی", 3.785411784],
+      ["cup", "پیمانه (۲۵۰ میلی‌لیتر)", 0.25]
+    ]
+  },
+  area: {
+    label: "🟦 مساحت", base: "متر مربع",
+    units: [
+      ["m2", "متر مربع", 1], ["km2", "کیلومتر مربع", 1000000],
+      ["ha", "هکتار", 10000], ["ac", "جریب (ایکر)", 4046.8564224],
+      ["ft2", "فوت مربع", 0.09290304]
+    ]
+  },
+  speed: {
+    label: "💨 سرعت", base: "کیلومتر بر ساعت",
+    units: [
+      ["kmh", "کیلومتر بر ساعت", 1], ["ms", "متر بر ثانیه", 3.6],
+      ["mph", "مایل بر ساعت", 1.609344], ["kn", "گره (نات)", 1.852]
+    ]
+  }
+};
+
+const QUICK_VALUES = [1, 5, 10, 25, 50, 100, 500, 1000];
+const HISTORY_KEY = "unit-converter-history";
+const MAX_HISTORY = 10;
+
+let currentCategory = "length";
+
+const $ = (id) => document.getElementById(id);
+const tabsEl = $("tabs"), fromEl = $("fromUnit"), toEl = $("toUnit"),
+      amountEl = $("amount"), resultEl = $("resultValue"),
+      formulaEl = $("resultFormula"), historyEl = $("historyList");
+
+function toFa(n) {
+  return Number(n).toLocaleString("fa-IR", { maximumFractionDigits: 6 });
+}
+
+function formatNumber(n) {
+  if (!isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  if (abs !== 0 && (abs >= 1e9 || abs < 0.0001)) return n.toExponential(4);
+  return toFa(Math.round(n * 1000000) / 1000000);
+}
+
+function convertTemperature(value, from, to) {
+  let celsius;
+  if (from === "c") celsius = value;
+  else if (from === "f") celsius = (value - 32) * 5 / 9;
+  else celsius = value - 273.15; // k
+  if (to === "c") return celsius;
+  if (to === "f") return celsius * 9 / 5 + 32;
+  return celsius + 273.15; // k
+}
+
+function convert(value, categoryKey, fromCode, toCode) {
+  if (categoryKey === "temperature") return convertTemperature(value, fromCode, toCode);
+  const units = Object.fromEntries(CATEGORIES[categoryKey].units.map(u => [u[0], u[2]]));
+  return value * units[fromCode] / units[toCode];
+}
+
+function unitName(categoryKey, code) {
+  return CATEGORIES[categoryKey].units.find(u => u[0] === code)[1];
+}
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  for (const [key, cat] of Object.entries(CATEGORIES)) {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (key === currentCategory ? " active" : "");
+    btn.textContent = cat.label;
+    btn.onclick = () => { currentCategory = key; renderTabs(); renderUnits(); };
+    tabsEl.appendChild(btn);
+  }
+}
+
+function renderUnits() {
+  const units = CATEGORIES[currentCategory].units;
+  fromEl.innerHTML = ""; toEl.innerHTML = "";
+  for (const [code, name] of units) {
+    fromEl.add(new Option(name, code));
+    toEl.add(new Option(name, code));
+  }
+  fromEl.value = units[0][0];
+  toEl.value = units[1] ? units[1][0] : units[0][0];
+  renderQuick();
+  doConvert();
+}
+
+function renderQuick() {
+  const box = $("quickValues");
+  box.innerHTML = "";
+  for (const v of QUICK_VALUES) {
+    const btn = document.createElement("button");
+    btn.textContent = toFa(v);
+    btn.onclick = () => { amountEl.value = v; doConvert(); };
+    box.appendChild(btn);
+  }
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch (e) { return []; }
+}
+
+function saveHistory(entry) {
+  const history = loadHistory().filter(h => h.text !== entry.text);
+  history.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  historyEl.innerHTML = "";
+  if (!history.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "هنوز تبدیلی انجام نشده است.";
+    historyEl.appendChild(li);
+    return;
+  }
+  for (const item of history) {
+    const li = document.createElement("li");
+    li.innerHTML = "<span>" + item.text + "</span><span>↺</span>";
+    li.onclick = () => {
+      currentCategory = item.category;
+      renderTabs(); renderUnits();
+      fromEl.value = item.from; toEl.value = item.to;
+      amountEl.value = item.amount;
+      doConvert();
+    };
+    historyEl.appendChild(li);
+  }
+}
+
+let lastEntry = null;
+function doConvert(save) {
+  const value = parseFloat(amountEl.value);
+  if (isNaN(value)) { resultEl.textContent = "—"; formulaEl.textContent = ""; return; }
+  const from = fromEl.value, to = toEl.value;
+  const out = convert(value, currentCategory, from, to);
+  const fromName = unitName(currentCategory, from);
+  const toName = unitName(currentCategory, to);
+  resultEl.textContent = formatNumber(out) + " " + toName;
+  formulaEl.textContent = toFa(value) + " " + fromName + " = " + formatNumber(out) + " " + toName;
+  lastEntry = {
+    category: currentCategory, from, to, amount: value,
+    text: toFa(value) + " " + fromName + " = " + formatNumber(out) + " " + toName
+  };
+  if (save) saveHistory(lastEntry);
+}
+
+$("swapBtn").onclick = () => {
+  const tmp = fromEl.value; fromEl.value = toEl.value; toEl.value = tmp;
+  doConvert(true);
+};
+$("reverseBtn").onclick = () => {
+  const tmp = fromEl.value; fromEl.value = toEl.value; toEl.value = tmp;
+  doConvert(true);
+};
+$("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(resultEl.textContent);
+    $("copyBtn").textContent = "✅ کپی شد!";
+    setTimeout(() => { $("copyBtn").textContent = "📋 کپی نتیجه"; }, 1500);
+  } catch (e) {
+    $("copyBtn").textContent = "❌ کپی ممکن نشد";
+    setTimeout(() => { $("copyBtn").textContent = "📋 کپی نتیجه"; }, 1500);
+  }
+};
+$("clearHistory").onclick = () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+};
+
+amountEl.addEventListener("input", () => doConvert(false));
+amountEl.addEventListener("change", () => doConvert(true));
+fromEl.addEventListener("change", () => doConvert(true));
+toEl.addEventListener("change", () => doConvert(true));
+
+renderTabs();
+renderUnits();
+renderHistory();
+</script>
+</body>
+</html>

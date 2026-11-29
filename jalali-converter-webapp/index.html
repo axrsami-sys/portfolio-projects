@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مبدل تاریخ جلالی و میلادی</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Tahoma, sans-serif; background: #f4f6f8; color: #222; margin: 0; padding: 20px; }
+  .card { max-width: 640px; margin: 0 auto 16px; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1 { text-align: center; font-size: 1.4em; margin: 0 0 4px; }
+  h2 { font-size: 1.1em; margin: 0 0 14px; color: #1565c0; }
+  p.sub { text-align: center; color: #666; margin: 0 0 8px; }
+  .today { text-align: center; font-size: 1.15em; line-height: 2; background: #e3f2fd; border-radius: 10px; padding: 12px; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 90px; }
+  label { display: block; font-size: .85em; color: #555; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; font-size: 1em; }
+  button { width: 100%; padding: 12px; background: #1565c0; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 1em; cursor: pointer; }
+  button:hover { background: #0d47a1; }
+  .result { margin-top: 12px; padding: 12px; background: #e8f5e9; border-radius: 8px; font-size: 1.1em; text-align: center; min-height: 48px; line-height: 1.8; }
+  .error { background: #fce4ec; color: #b71c1c; }
+  .note { font-size: .85em; color: #777; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>📅 مبدل تاریخ جلالی و میلادی</h1>
+  <p class="sub">تبدیل دقیق تاریخ بین تقویم جلالی و میلادی — بدون نیاز به اینترنت</p>
+  <div class="today" id="todayBox">در حال بارگذاری…</div>
+</div>
+
+<div class="card">
+  <h2>میلادی ← جلالی</h2>
+  <div class="row">
+    <div><label>روز</label><input type="number" id="gDay" min="1" max="31" value="29"></div>
+    <div><label>ماه</label><input type="number" id="gMonth" min="1" max="12" value="11"></div>
+    <div><label>سال</label><input type="number" id="gYear" min="1900" max="2100" value="2026"></div>
+  </div>
+  <button onclick="convertToJalali()">تبدیل به جلالی</button>
+  <div class="result" id="g2jResult">نتیجه اینجا نمایش داده می‌شود</div>
+</div>
+
+<div class="card">
+  <h2>جلالی ← میلادی</h2>
+  <div class="row">
+    <div><label>روز</label><input type="number" id="jDay" min="1" max="31" value="8"></div>
+    <div><label>ماه</label>
+      <select id="jMonth">
+        <option value="1">فروردین</option><option value="2">اردیبهشت</option>
+        <option value="3">خرداد</option><option value="4">تیر</option>
+        <option value="5">مرداد</option><option value="6">شهریور</option>
+        <option value="7">مهر</option><option value="8">آبان</option>
+        <option value="9" selected>آذر</option><option value="10">دی</option>
+        <option value="11">بهمن</option><option value="12">اسفند</option>
+      </select>
+    </div>
+    <div><label>سال</label><input type="number" id="jYear" min="1300" max="1500" value="1405"></div>
+  </div>
+  <button onclick="convertToGregorian()">تبدیل به میلادی</button>
+  <div class="result" id="j2gResult">نتیجه اینجا نمایش داده می‌شود</div>
+</div>
+
+<div class="card">
+  <h2>فاصله بین دو تاریخ (به روز)</h2>
+  <div class="row">
+    <div><label>تاریخ اول (میلادی)</label><input type="date" id="d1" value="2026-03-21"></div>
+    <div><label>تاریخ دوم (میلادی)</label><input type="date" id="d2" value="2026-11-29"></div>
+  </div>
+  <button onclick="calcDiff()">محاسبه فاصله</button>
+  <div class="result" id="diffResult">نتیجه اینجا نمایش داده می‌شود</div>
+  <p class="note">برای فاصله دو تاریخ جلالی، اول هر دو را به میلادی تبدیل کنید.</p>
+</div>
+
+<script>
+/* الگوریتم تبدیل تقویم جلالی (بر اساس الگوریتم استاندارد jalaali) */
+function div(a, b) { return ~~(a / b); }
+function mod(a, b) { return a - ~~(a / b) * b; }
+
+var breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+              1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+function jalCal(jy) {
+  var bl = breaks.length, gy = jy + 621, leapJ = -14, jp = breaks[0],
+      jm, jump = 0, leap, leapG, march, n, i;
+  if (jy < jp || jy >= breaks[bl - 1]) throw new Error('سال جلالی خارج از بازه است');
+  for (i = 1; i < bl; i += 1) {
+    jm = breaks[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+
+function g2d(gy, gm, gd) {
+  var d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+        + div(153 * mod(gm + 9, 12) + 2, 5)
+        + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+
+function d2g(jdn) {
+  var j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  var i = div(mod(j, 1461), 4) * 5 + 308;
+  var gd = div(mod(i, 153), 5) + 1;
+  var gm = mod(div(i, 153), 12) + 1;
+  var gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+
+function j2d(jy, jm, jd) {
+  var r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+
+function d2j(jdn) {
+  var gy = d2g(jdn).gy;
+  var jy = gy - 621;
+  var r = jalCal(jy);
+  var jdn1f = g2d(gy, 3, r.march);
+  var jd, jm, k = jdn - jdn1f;
+  if (k >= 0) {
+    if (k <= 185) {
+      jm = 1 + div(k, 31);
+      jd = mod(k, 31) + 1;
+      return { jy: jy, jm: jm, jd: jd };
+    }
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
+  return { jy: jy, jm: jm, jd: jd };
+}
+
+function toJalali(gy, gm, gd) { return d2j(g2d(gy, gm, gd)); }
+function toGregorian(jy, jm, jd) { return d2g(j2d(jy, jm, jd)); }
+function isJalaliLeap(jy) { return jalCal(jy).leap === 0; }
+
+/* ---------- رابط کاربری ---------- */
+
+var FA_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
+                 'مهر','آبان','آذر','دی','بهمن','اسفند'];
+var FA_WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+var EN_MONTHS = ['January','February','March','April','May','June','July',
+                 'August','September','October','November','December'];
+
+function faNum(n) {
+  return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.classList.add('error');
+}
+function showResult(el, html) {
+  el.innerHTML = html;
+  el.classList.remove('error');
+}
+
+function convertToJalali() {
+  var el = document.getElementById('g2jResult');
+  var gy = +document.getElementById('gYear').value;
+  var gm = +document.getElementById('gMonth').value;
+  var gd = +document.getElementById('gDay').value;
+  var test = new Date(gy, gm - 1, gd);
+  if (!gy || !gm || !gd || test.getFullYear() !== gy ||
+      test.getMonth() !== gm - 1 || test.getDate() !== gd) {
+    showError(el, 'تاریخ میلادی معتبر نیست.');
+    return;
+  }
+  var j = toJalali(gy, gm, gd);
+  var weekday = FA_WEEKDAYS[new Date(gy, gm - 1, gd).getDay()];
+  showResult(el, faNum(j.jd) + ' ' + FA_MONTHS[j.jm - 1] + ' ' + faNum(j.jy) +
+    '<br><span style="font-size:.85em;color:#555">' + weekday + ' — ' +
+    faNum(gd) + ' ' + EN_MONTHS[gm - 1] + ' ' + faNum(gy) + '</span>');
+}
+
+function convertToGregorian() {
+  var el = document.getElementById('j2gResult');
+  var jy = +document.getElementById('jYear').value;
+  var jm = +document.getElementById('jMonth').value;
+  var jd = +document.getElementById('jDay').value;
+  var maxDay = jm <= 6 ? 31 : (jm <= 11 ? 30 : (isJalaliLeap(jy) ? 30 : 29));
+  if (!jy || !jm || !jd || jd < 1 || jd > maxDay) {
+    showError(el, 'تاریخ جلالی معتبر نیست. (روز ماه ' + FA_MONTHS[jm - 1] +
+      ' حداکثر ' + faNum(maxDay) + ' است)');
+    return;
+  }
+  var g = toGregorian(jy, jm, jd);
+  var weekday = FA_WEEKDAYS[new Date(g.gy, g.gm - 1, g.gd).getDay()];
+  showResult(el, faNum(g.gd) + ' ' + EN_MONTHS[g.gm - 1] + ' ' + faNum(g.gy) +
+    '<br><span style="font-size:.85em;color:#555">' + weekday + ' — ' +
+    faNum(jd) + ' ' + FA_MONTHS[jm - 1] + ' ' + faNum(jy) + '</span>');
+}
+
+function calcDiff() {
+  var el = document.getElementById('diffResult');
+  var v1 = document.getElementById('d1').value;
+  var v2 = document.getElementById('d2').value;
+  if (!v1 || !v2) { showError(el, 'هر دو تاریخ را انتخاب کنید.'); return; }
+  var d1 = new Date(v1 + 'T00:00:00');
+  var d2 = new Date(v2 + 'T00:00:00');
+  var days = Math.round((d2 - d1) / 86400000);
+  showResult(el, 'فاصله: ' + faNum(Math.abs(days)) + ' روز' +
+    (days < 0 ? ' (تاریخ دوم قبل از تاریخ اول است)' : ''));
+}
+
+/* امروز */
+(function showToday() {
+  var now = new Date();
+  var j = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  var weekday = FA_WEEKDAYS[now.getDay()];
+  document.getElementById('todayBox').innerHTML =
+    'امروز ' + weekday + '، ' + faNum(j.jd) + ' ' + FA_MONTHS[j.jm - 1] + ' ' + faNum(j.jy) +
+    '<br>برابر با ' + faNum(now.getDate()) + ' ' + EN_MONTHS[now.getMonth()] + ' ' + faNum(now.getFullYear());
+})();
+</script>
+</body>
+</html>
