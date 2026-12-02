@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقسیم هزینه و دنگ | Bill Splitter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: linear-gradient(135deg, #0f766e, #134e4a);
+    min-height: 100vh; color: #1f2937; padding: 20px;
+  }
+  .card {
+    max-width: 560px; margin: 0 auto; background: #fff;
+    border-radius: 16px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  h1 { font-size: 1.4rem; color: #0f766e; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #6b7280; font-size: .9rem; margin-bottom: 20px; }
+  label { display: block; font-weight: bold; margin: 14px 0 6px; font-size: .95rem; }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 10px 12px; font-size: 1rem; font-family: inherit;
+    border: 2px solid #d1d5db; border-radius: 10px; outline: none;
+  }
+  input:focus { border-color: #0f766e; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: .8rem; color: #6b7280; margin-top: 4px; }
+  .mode { display: flex; gap: 8px; margin-top: 6px; }
+  .mode button {
+    flex: 1; padding: 10px; border: 2px solid #0f766e; border-radius: 10px;
+    background: #fff; color: #0f766e; font-family: inherit; font-weight: bold;
+    cursor: pointer; font-size: .95rem;
+  }
+  .mode button.active { background: #0f766e; color: #fff; }
+  #peopleList { margin-top: 10px; }
+  .person {
+    display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+  }
+  .person input[type="text"] { flex: 2; }
+  .person input[type="number"] { flex: 1; }
+  .person button {
+    background: #fee2e2; color: #b91c1c; border: none; border-radius: 8px;
+    width: 36px; height: 40px; cursor: pointer; font-size: 1.1rem;
+  }
+  .add-btn {
+    width: 100%; padding: 10px; margin-top: 6px; border: 2px dashed #0f766e;
+    background: #f0fdfa; color: #0f766e; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-weight: bold;
+  }
+  .result {
+    margin-top: 22px; background: #f0fdfa; border: 2px solid #0f766e;
+    border-radius: 12px; padding: 16px;
+  }
+  .result h2 { font-size: 1.1rem; color: #0f766e; margin-bottom: 10px; }
+  .total-line { display: flex; justify-content: space-between; padding: 4px 0; }
+  .total-line.grand { font-weight: bold; font-size: 1.1rem; border-top: 1px solid #99f6e4; margin-top: 6px; padding-top: 8px; }
+  .share { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed #99f6e4; }
+  .share:first-of-type { border-top: none; }
+  .copy-btn {
+    width: 100%; margin-top: 14px; padding: 12px; background: #0f766e; color: #fff;
+    border: none; border-radius: 10px; font-family: inherit; font-size: 1rem;
+    font-weight: bold; cursor: pointer;
+  }
+  .copy-btn:hover { background: #0d5c56; }
+  .toast { text-align: center; color: #047857; font-size: .9rem; margin-top: 8px; min-height: 1.2em; }
+  @media print { body { background: #fff; } .copy-btn, .add-btn, .person button { display: none; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🧾 تقسیم هزینه و دنگ</h1>
+  <p class="subtitle">صورتحساب رستوران یا هزینه مشترک را عادلانه تقسیم کنید</p>
+
+  <label for="total">مبلغ کل صورتحساب (تومان)</label>
+  <input type="number" id="total" min="0" value="500000" oninput="calc()">
+
+  <div class="row">
+    <div>
+      <label for="tip">انعام (٪)</label>
+      <input type="number" id="tip" min="0" max="100" value="10" oninput="calc()">
+    </div>
+    <div>
+      <label for="tax">مالیات / ارزش افزوده (٪)</label>
+      <input type="number" id="tax" min="0" max="100" value="10" oninput="calc()">
+    </div>
+  </div>
+
+  <label>نحوه تقسیم</label>
+  <div class="mode">
+    <button id="modeEqual" class="active" onclick="setMode('equal')">⚖️ مساوی بین همه</button>
+    <button id="modeCustom" onclick="setMode('custom')">🎚️ سهم دلخواه هر نفر</button>
+  </div>
+
+  <div id="equalBox">
+    <label for="count">تعداد نفرات</label>
+    <input type="number" id="count" min="1" max="100" value="4" oninput="calc()">
+  </div>
+
+  <div id="customBox" style="display:none">
+    <label>افراد و سهم هر کدام (مثلاً بر اساس چیزی که سفارش داده)</label>
+    <div id="peopleList"></div>
+    <button class="add-btn" onclick="addPerson()">➕ افزودن نفر</button>
+    <p class="hint">سهم عددی است؛ مثلاً اگر یکی دو برابر دیگری خورده، سهمش را ۲ و دیگری را ۱ بگذارید.</p>
+  </div>
+
+  <div class="result">
+    <h2>نتیجه</h2>
+    <div class="total-line"><span>مبلغ صورتحساب</span><span id="rBase">—</span></div>
+    <div class="total-line"><span>انعام</span><span id="rTip">—</span></div>
+    <div class="total-line"><span>مالیات</span><span id="rTax">—</span></div>
+    <div class="total-line grand"><span>جمع کل</span><span id="rGrand">—</span></div>
+    <div id="shares" style="margin-top:10px"></div>
+  </div>
+
+  <button class="copy-btn" onclick="copyResult()">📋 کپی نتیجه برای ارسال در گروه</button>
+  <p class="toast" id="toast"></p>
+</div>
+
+<script>
+let mode = 'equal';
+let people = [
+  { name: 'نفر ۱', share: 1 },
+  { name: 'نفر ۲', share: 1 },
+  { name: 'نفر ۳', share: 1 },
+  { name: 'نفر ۴', share: 1 },
+];
+
+function fa(n) {
+  return Math.round(n).toLocaleString('fa-IR') + ' تومان';
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeEqual').classList.toggle('active', m === 'equal');
+  document.getElementById('modeCustom').classList.toggle('active', m === 'custom');
+  document.getElementById('equalBox').style.display = m === 'equal' ? '' : 'none';
+  document.getElementById('customBox').style.display = m === 'custom' ? '' : 'none';
+  renderPeople();
+  calc();
+}
+
+function renderPeople() {
+  const list = document.getElementById('peopleList');
+  list.innerHTML = '';
+  people.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'person';
+    div.innerHTML =
+      '<input type="text" value="' + p.name.replace(/"/g, '&quot;') + '" placeholder="نام" oninput="people[' + i + '].name=this.value;calc()">' +
+      '<input type="number" min="0" step="0.5" value="' + p.share + '" placeholder="سهم" oninput="people[' + i + '].share=parseFloat(this.value)||0;calc()">' +
+      '<button onclick="removePerson(' + i + ')" title="حذف">✕</button>';
+    list.appendChild(div);
+  });
+}
+
+function addPerson() {
+  people.push({ name: 'نفر ' + (people.length + 1), share: 1 });
+  renderPeople();
+  calc();
+}
+
+function removePerson(i) {
+  if (people.length <= 1) { alert('حداقل یک نفر باید بماند.'); return; }
+  people.splice(i, 1);
+  renderPeople();
+  calc();
+}
+
+function calc() {
+  const total = parseFloat(document.getElementById('total').value) || 0;
+  const tipPct = parseFloat(document.getElementById('tip').value) || 0;
+  const taxPct = parseFloat(document.getElementById('tax').value) || 0;
+  const tip = total * tipPct / 100;
+  const tax = total * taxPct / 100;
+  const grand = total + tip + tax;
+
+  document.getElementById('rBase').textContent = fa(total);
+  document.getElementById('rTip').textContent = fa(tip);
+  document.getElementById('rTax').textContent = fa(tax);
+  document.getElementById('rGrand').textContent = fa(grand);
+
+  const sharesEl = document.getElementById('shares');
+  let html = '';
+  if (mode === 'equal') {
+    const count = Math.max(1, parseInt(document.getElementById('count').value) || 1);
+    const per = grand / count;
+    for (let i = 1; i <= count; i++) {
+      html += '<div class="share"><span>نفر ' + i.toLocaleString('fa-IR') + '</span><b>' + fa(per) + '</b></div>';
+    }
+  } else {
+    const sum = people.reduce((a, p) => a + (p.share || 0), 0) || 1;
+    people.forEach(p => {
+      const amount = grand * (p.share || 0) / sum;
+      html += '<div class="share"><span>' + escapeHtml(p.name || 'نفر') + '</span><b>' + fa(amount) + '</b></div>';
+    });
+  }
+  sharesEl.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function copyResult() {
+  const lines = ['🧾 تقسیم هزینه', 'جمع کل: ' + document.getElementById('rGrand').textContent];
+  document.querySelectorAll('#shares .share').forEach(el => {
+    lines.push(el.querySelector('span').textContent + ': ' + el.querySelector('b').textContent);
+  });
+  const text = lines.join('\n');
+  const done = () => { document.getElementById('toast').textContent = '✅ نتیجه کپی شد!'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { /* کپی نشد */ }
+  document.body.removeChild(ta);
+}
+
+renderPeople();
+calc();
+</script>
+</body>
+</html>

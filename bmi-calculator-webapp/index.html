@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر شاخص توده بدنی (BMI)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #e0f2fe, #fef9c3);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; color: #1e293b;
+  }
+  .card {
+    background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    max-width: 520px; width: 100%; padding: 28px;
+  }
+  h1 { font-size: 1.4rem; text-align: center; margin-bottom: 4px; }
+  .sub { text-align: center; color: #64748b; font-size: .9rem; margin-bottom: 22px; }
+  label { display: block; font-weight: bold; margin: 14px 0 6px; }
+  input[type="number"] {
+    width: 100%; padding: 12px; font-size: 1.05rem; font-family: inherit;
+    border: 2px solid #cbd5e1; border-radius: 10px; outline: none;
+  }
+  input[type="number"]:focus { border-color: #0284c7; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: .8rem; color: #64748b; margin-top: 4px; }
+  button {
+    width: 100%; margin-top: 20px; padding: 13px; font-size: 1.05rem; font-family: inherit;
+    font-weight: bold; color: #fff; background: #0284c7; border: none;
+    border-radius: 10px; cursor: pointer;
+  }
+  button:hover { background: #0369a1; }
+  .result { display: none; margin-top: 22px; text-align: center; }
+  .bmi-value { font-size: 2.6rem; font-weight: bold; }
+  .bmi-cat { font-size: 1.15rem; font-weight: bold; margin: 4px 0 14px; }
+  .gauge { height: 14px; border-radius: 7px; background: linear-gradient(to left,
+    #ef4444 0%, #ef4444 12%, #f59e0b 12%, #f59e0b 30%, #22c55e 30%, #22c55e 55%,
+    #f59e0b 55%, #f59e0b 72%, #ef4444 72%, #ef4444 100%); position: relative; }
+  .marker {
+    position: absolute; top: -6px; width: 4px; height: 26px;
+    background: #1e293b; border-radius: 2px; transform: translateX(50%);
+  }
+  .scale { display: flex; justify-content: space-between; font-size: .75rem; color: #64748b; margin-top: 6px; }
+  .ideal { margin-top: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
+    border-radius: 10px; padding: 12px; font-size: .95rem; line-height: 1.9; }
+  .note { margin-top: 16px; font-size: .8rem; color: #64748b; text-align: center; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⚖️ محاسبه‌گر BMI</h1>
+  <p class="sub">شاخص توده بدنی و محدوده وزن سالم شما</p>
+
+  <div class="row">
+    <div>
+      <label for="weight">وزن (کیلوگرم)</label>
+      <input type="number" id="weight" min="20" max="300" step="0.1" placeholder="مثلاً ۷۵" inputmode="decimal">
+    </div>
+    <div>
+      <label for="height">قد (سانتی‌متر)</label>
+      <input type="number" id="height" min="100" max="230" step="0.5" placeholder="مثلاً ۱۷۸" inputmode="decimal">
+    </div>
+  </div>
+  <p class="hint">می‌توانید اعداد را به فارسی یا انگلیسی وارد کنید.</p>
+
+  <button type="button" onclick="calc()">محاسبه BMI</button>
+
+  <div class="result" id="result">
+    <div class="bmi-value" id="bmiValue">—</div>
+    <div class="bmi-cat" id="bmiCat">—</div>
+    <div class="gauge"><div class="marker" id="marker"></div></div>
+    <div class="scale"><span>۴۰</span><span>۱۸٫۵</span><span>۲۵</span><span>۳۰</span><span>۴۰</span></div>
+    <div class="ideal" id="ideal"></div>
+  </div>
+
+  <p class="note">BMI یک شاخص کلی است و ترکیب بدن، عضله و شرایط پزشکی را در نظر نمی‌گیرد؛
+  برای تصمیم درمانی با پزشک مشورت کنید. محاسبه کاملاً در مرورگر شما انجام می‌شود.</p>
+</div>
+
+<script>
+function faToEn(s) {
+  return s.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+          .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+}
+function category(bmi) {
+  if (bmi < 18.5) return { text: "کمبود وزن", color: "#d97706" };
+  if (bmi < 25)   return { text: "وزن سالم ✅", color: "#16a34a" };
+  if (bmi < 30)   return { text: "اضافه وزن", color: "#d97706" };
+  return { text: "چاقی", color: "#dc2626" };
+}
+function calc() {
+  const w = parseFloat(faToEn(document.getElementById("weight").value.trim()));
+  const hCm = parseFloat(faToEn(document.getElementById("height").value.trim()));
+  if (!w || w < 20 || w > 300 || !hCm || hCm < 100 || hCm > 230) {
+    alert("لطفاً وزن (۲۰ تا ۳۰۰ کیلوگرم) و قد (۱۰۰ تا ۲۳۰ سانتی‌متر) معتبر وارد کنید.");
+    return;
+  }
+  const h = hCm / 100;
+  const bmi = w / (h * h);
+  const cat = category(bmi);
+  const minW = (18.5 * h * h).toFixed(1);
+  const maxW = (24.9 * h * h).toFixed(1);
+
+  document.getElementById("bmiValue").textContent = bmi.toFixed(1);
+  const catEl = document.getElementById("bmiCat");
+  catEl.textContent = cat.text;
+  catEl.style.color = cat.color;
+
+  // نشانگر روی نوار: محدوده ۱۵ تا ۴۰
+  const pct = Math.min(100, Math.max(0, ((bmi - 15) / (40 - 15)) * 100));
+  document.getElementById("marker").style.right = pct + "%";
+
+  document.getElementById("ideal").innerHTML =
+    "محدوده وزن سالم برای قد شما: <b>" + minW + " تا " + maxW + " کیلوگرم</b><br>" +
+    (bmi < 18.5
+      ? "برای رسیدن به محدوده سالم حدود <b>" + (minW - w).toFixed(1) + " کیلوگرم</b> افزایش وزن لازم است."
+      : bmi >= 25
+        ? "برای رسیدن به محدوده سالم حدود <b>" + (w - maxW).toFixed(1) + " کیلوگرم</b> کاهش وزن لازم است."
+        : "وزن شما در محدوده سالم است؛ همین را حفظ کنید. 🎉");
+
+  document.getElementById("result").style.display = "block";
+}
+document.getElementById("weight").addEventListener("keydown", e => {
+  if (e.key === "Enter") calc();
+});
+document.getElementById("height").addEventListener("keydown", e => {
+  if (e.key === "Enter") calc();
+});
+</script>
+</body>
+</html>
