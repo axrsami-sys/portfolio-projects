@@ -1,0 +1,4 @@
+# نمونه آدرس‌ها برای بررسی (یک آدرس در هر خط؛ خط‌های # نادیده گرفته می‌شوند)
+https://www.google.com
+https://www.github.com
+https://example.com
