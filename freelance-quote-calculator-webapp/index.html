@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر قیمت پروژه فریلنسری</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh; padding: 24px 12px; color: #1f2937;
+  }
+  .card {
+    max-width: 560px; margin: 0 auto; background: #fff;
+    border-radius: 16px; padding: 28px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  h1 { font-size: 20px; text-align: center; color: #0f2027; margin-bottom: 4px; }
+  .sub { text-align: center; color: #6b7280; font-size: 13px; margin-bottom: 22px; }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 14px 0 6px; }
+  input, select {
+    width: 100%; padding: 11px 12px; font-size: 15px; font-family: inherit;
+    border: 1.5px solid #d1d5db; border-radius: 10px; background: #f9fafb;
+  }
+  input:focus, select:focus { outline: none; border-color: #2c5364; background: #fff; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .result {
+    margin-top: 22px; background: #f0fdf4; border: 1.5px solid #86efac;
+    border-radius: 12px; padding: 18px;
+  }
+  .result h2 { font-size: 15px; color: #166534; margin-bottom: 12px; }
+  .line { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #d1d5db; }
+  .line:last-child { border-bottom: none; }
+  .line span:last-child { font-weight: bold; }
+  .total { font-size: 17px; color: #166534; }
+  .total span:last-child { font-size: 19px; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  button {
+    flex: 1; padding: 12px; font-size: 15px; font-family: inherit; font-weight: bold;
+    border: none; border-radius: 10px; cursor: pointer;
+  }
+  #copyBtn { background: #2c5364; color: #fff; }
+  #copyBtn:hover { background: #203a43; }
+  #resetBtn { background: #e5e7eb; color: #374151; }
+  #resetBtn:hover { background: #d1d5db; }
+  #copied { text-align: center; color: #166534; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .note { margin-top: 16px; font-size: 12px; color: #6b7280; line-height: 1.9; text-align: center; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; }
+    .actions, .note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💼 محاسبه‌گر قیمت پروژه فریلنسری</h1>
+  <p class="sub">قیمت منصفانه پروژه را در چند ثانیه حساب کن و برای مشتری بفرست</p>
+
+  <label for="service">نوع خدمت</label>
+  <select id="service">
+    <option value="تولید محتوا">تولید محتوا</option>
+    <option value="ترجمه">ترجمه انگلیسی ↔ فارسی</option>
+    <option value="طراحی گرافیک">طراحی گرافیک</option>
+    <option value="برنامه‌نویسی">برنامه‌نویسی</option>
+    <option value="دستیار مجازی">دستیار مجازی / تایپ</option>
+    <option value="سایر">سایر</option>
+  </select>
+
+  <div class="row">
+    <div>
+      <label for="rate">نرخ ساعتی (تومان)</label>
+      <input type="number" id="rate" min="0" step="1000" value="150000">
+    </div>
+    <div>
+      <label for="hours">ساعت تخمینی کار</label>
+      <input type="number" id="hours" min="0" step="0.5" value="10">
+    </div>
+  </div>
+
+  <label for="complexity">پیچیدگی پروژه</label>
+  <select id="complexity">
+    <option value="1">ساده — ضریب ۱</option>
+    <option value="1.25" selected>متوسط — ضریب ۱٫۲۵</option>
+    <option value="1.5">پیچیده — ضریب ۱٫۵</option>
+    <option value="2">خیلی پیچیده — ضریب ۲</option>
+  </select>
+
+  <div class="row">
+    <div>
+      <label for="discount">تخفیف (٪)</label>
+      <input type="number" id="discount" min="0" max="100" step="1" value="0">
+    </div>
+    <div>
+      <label for="prepay">پیش‌پرداخت (٪)</label>
+      <input type="number" id="prepay" min="0" max="100" step="5" value="50">
+      <div class="hint">معمولاً ۵۰٪ پیش از شروع کار</div>
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <h2>📋 پیش‌فاکتور</h2>
+    <div class="line"><span>خدمت</span><span id="rService">—</span></div>
+    <div class="line"><span>مبلغ پایه</span><span id="rBase">—</span></div>
+    <div class="line"><span>ضریب پیچیدگی</span><span id="rFactor">—</span></div>
+    <div class="line"><span>تخفیف</span><span id="rDiscount">—</span></div>
+    <div class="line total"><span>مبلغ نهایی</span><span id="rTotal">—</span></div>
+    <div class="line"><span>پیش‌پرداخت</span><span id="rPrepay">—</span></div>
+    <div class="line"><span>مانده پس از تحویل</span><span id="rRemain">—</span></div>
+  </div>
+
+  <div class="actions">
+    <button id="copyBtn" type="button">📋 کپی پیش‌فاکتور</button>
+    <button id="resetBtn" type="button">بازنشانی</button>
+  </div>
+  <div id="copied"></div>
+
+  <p class="note">همه محاسبات در مرورگر شما انجام می‌شود؛ هیچ اطلاعاتی ذخیره یا ارسال نمی‌شود.<br>
+  برای چاپ پیش‌فاکتور، از گزینه چاپ مرورگر (Ctrl+P) استفاده کنید.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function faNum(n) {
+    return Number(n).toLocaleString("fa-IR");
+  }
+
+  function calc() {
+    var rate = parseFloat($("rate").value) || 0;
+    var hours = parseFloat($("hours").value) || 0;
+    var factor = parseFloat($("complexity").value) || 1;
+    var discountPct = Math.min(100, Math.max(0, parseFloat($("discount").value) || 0));
+    var prepayPct = Math.min(100, Math.max(0, parseFloat($("prepay").value) || 0));
+
+    var base = rate * hours;
+    var withFactor = base * factor;
+    var discount = withFactor * discountPct / 100;
+    var total = withFactor - discount;
+    var prepay = total * prepayPct / 100;
+    var remain = total - prepay;
+
+    $("rService").textContent = $("service").value;
+    $("rBase").textContent = faNum(Math.round(base)) + " تومان";
+    $("rFactor").textContent = "× " + faNum(factor);
+    $("rDiscount").textContent = discount > 0
+      ? "− " + faNum(Math.round(discount)) + " تومان (" + faNum(discountPct) + "٪)"
+      : "بدون تخفیف";
+    $("rTotal").textContent = faNum(Math.round(total)) + " تومان";
+    $("rPrepay").textContent = faNum(Math.round(prepay)) + " تومان (" + faNum(prepayPct) + "٪)";
+    $("rRemain").textContent = faNum(Math.round(remain)) + " تومان";
+
+    return {
+      service: $("service").value, base: base, factor: factor,
+      discountPct: discountPct, discount: discount, total: total,
+      prepayPct: prepayPct, prepay: prepay, remain: remain
+    };
+  }
+
+  function quoteText(r) {
+    var lines = [
+      "پیش‌فاکتور پروژه — " + r.service,
+      "مبلغ پایه: " + faNum(Math.round(r.base)) + " تومان",
+      "ضریب پیچیدگی: × " + faNum(r.factor),
+      "تخفیف: " + faNum(r.discountPct) + "٪ (" + faNum(Math.round(r.discount)) + " تومان)",
+      "مبلغ نهایی: " + faNum(Math.round(r.total)) + " تومان",
+      "پیش‌پرداخت (" + faNum(r.prepayPct) + "٪): " + faNum(Math.round(r.prepay)) + " تومان",
+      "مانده پس از تحویل: " + faNum(Math.round(r.remain)) + " تومان"
+    ];
+    return lines.join("\n");
+  }
+
+  ["service", "rate", "hours", "complexity", "discount", "prepay"].forEach(function (id) {
+    $(id).addEventListener("input", calc);
+    $(id).addEventListener("change", calc);
+  });
+
+  $("copyBtn").addEventListener("click", function () {
+    var r = calc();
+    var text = quoteText(r);
+    function done() { $("copied").textContent = "✅ پیش‌فاکتور کپی شد."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* نادیده */ }
+    document.body.removeChild(ta);
+  }
+
+  $("resetBtn").addEventListener("click", function () {
+    $("service").value = "تولید محتوا";
+    $("rate").value = 150000;
+    $("hours").value = 10;
+    $("complexity").value = "1.25";
+    $("discount").value = 0;
+    $("prepay").value = 50;
+    $("copied").textContent = "";
+    calc();
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>

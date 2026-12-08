@@ -1,0 +1,1 @@
+{"admin_id":123456789,"bot_token":"123456789:ABCDEF-your-bot-token-here","card_number":"6037991234567890","card_owner":"نام صاحب کارت","plans":[{"days":30,"id":"1m","price":100000,"title":"یک ماهه"},{"days":90,"id":"3m","price":250000,"title":"سه ماهه"},{"days":180,"id":"6m","price":450000,"title":"شش ماهه"},{"days":365,"id":"12m","price":800000,"title":"یک ساله"}]}

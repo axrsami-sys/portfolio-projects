@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر اقساط | وام و خرید قسطی</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Tahoma, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; color: #1f2937; }
+  .card { max-width: 620px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  h1 { font-size: 20px; margin: 0 0 6px; text-align: center; color: #0f766e; }
+  p.sub { text-align: center; color: #6b7280; font-size: 13px; margin: 0 0 20px; }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 14px 0 5px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 15px; }
+  input:focus, select:focus { outline: 2px solid #14b8a6; border-color: #14b8a6; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button { width: 100%; margin-top: 20px; padding: 12px; border: none; border-radius: 10px; background: #0f766e; color: #fff; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; }
+  button:hover { background: #115e59; }
+  .result { display: none; margin-top: 22px; border-top: 2px dashed #d1d5db; padding-top: 16px; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 12px; text-align: center; }
+  .box span { display: block; font-size: 12px; color: #6b7280; }
+  .box b { font-size: 18px; color: #0f766e; }
+  .box.wide { grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+  th, td { border: 1px solid #e5e7eb; padding: 7px 6px; text-align: center; }
+  th { background: #f0fdfa; color: #0f766e; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .actions button { margin-top: 0; background: #e5e7eb; color: #1f2937; font-size: 14px; }
+  .actions button:hover { background: #d1d5db; }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🧮 محاسبه‌گر اقساط</h1>
+  <p class="sub">مبلغ هر قسط، سود کل و جدول پرداخت ماه‌به‌ماه — کاملاً آفلاین</p>
+
+  <label for="amount">مبلغ کل (تومان)</label>
+  <input type="number" id="amount" min="0" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰" value="100000000">
+
+  <div class="row">
+    <div>
+      <label for="down">پیش‌پرداخت (تومان)</label>
+      <input type="number" id="down" min="0" value="20000000">
+    </div>
+    <div>
+      <label for="months">تعداد اقساط (ماه)</label>
+      <input type="number" id="months" min="1" max="240" value="12">
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="rate">نرخ سود سالانه (٪)</label>
+      <input type="number" id="rate" min="0" max="100" step="0.1" value="23">
+      <div class="hint">سود وام بانکی معمولاً ۱۸ تا ۲۳ درصد است؛ برای قسط بدون سود ۰ بگذارید.</div>
+    </div>
+    <div>
+      <label for="startMonth">شروع اقساط</label>
+      <select id="startMonth"></select>
+    </div>
+  </div>
+
+  <button onclick="calculate()">محاسبه اقساط</button>
+
+  <div class="result" id="result">
+    <div class="summary">
+      <div class="box"><span>مبلغ هر قسط</span><b id="monthly">—</b></div>
+      <div class="box"><span>مبلغ وام (پس از پیش‌پرداخت)</span><b id="principal">—</b></div>
+      <div class="box"><span>سود کل</span><b id="interest">—</b></div>
+      <div class="box"><span>مجموع پرداختی</span><b id="total">—</b></div>
+      <div class="box wide"><span>آخرین قسط</span><b id="lastPay">—</b></div>
+    </div>
+    <div class="actions">
+      <button onclick="copyResult()">📋 کپی نتیجه</button>
+      <button onclick="window.print()">🖨 چاپ جدول</button>
+    </div>
+    <table>
+      <thead><tr><th>قسط</th><th>ماه</th><th>مبلغ قسط</th><th>سهم سود</th><th>سهم اصل</th><th>مانده</th></tr></thead>
+      <tbody id="schedule"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const startSel = document.getElementById("startMonth");
+FA_MONTHS.forEach((m, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = m;
+  startSel.appendChild(o);
+});
+startSel.value = new Intl.DateTimeFormat("fa-IR", { month: "numeric" }).format(new Date()).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)) - 1;
+
+const fmt = n => Math.round(n).toLocaleString("fa-IR") + " تومان";
+
+function num(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? 0 : v;
+}
+
+function calculate() {
+  const amount = num("amount"), down = num("down");
+  const months = Math.max(1, Math.floor(num("months")));
+  const annualRate = num("rate");
+  const principal = Math.max(0, amount - down);
+  const r = annualRate / 100 / 12;
+  let monthly;
+  if (r === 0) monthly = principal / months;
+  else monthly = principal * r / (1 - Math.pow(1 + r, -months));
+
+  let balance = principal, totalInterest = 0;
+  const start = parseInt(startSel.value, 10);
+  let rows = "";
+  for (let i = 1; i <= months; i++) {
+    const interestPart = balance * r;
+    let principalPart = monthly - interestPart;
+    let pay = monthly;
+    if (i === months) { principalPart = balance; pay = balance + interestPart; }
+    balance -= principalPart;
+    totalInterest += interestPart;
+    const monthName = FA_MONTHS[(start + i - 1) % 12];
+    rows += `<tr><td>${(i).toLocaleString("fa-IR")}</td><td>${monthName}</td>`
+      + `<td>${fmt(pay)}</td><td>${fmt(interestPart)}</td>`
+      + `<td>${fmt(principalPart)}</td><td>${fmt(Math.max(0, balance))}</td></tr>`;
+  }
+  document.getElementById("monthly").textContent = fmt(monthly);
+  document.getElementById("principal").textContent = fmt(principal);
+  document.getElementById("interest").textContent = fmt(totalInterest);
+  document.getElementById("total").textContent = fmt(down + principal + totalInterest);
+  document.getElementById("lastPay").textContent = "قسط " + months.toLocaleString("fa-IR") + " در ماه " + FA_MONTHS[(start + months - 1) % 12];
+  document.getElementById("schedule").innerHTML = rows;
+  document.getElementById("result").style.display = "block";
+}
+
+function copyResult() {
+  const text = "محاسبه اقساط\n"
+    + "مبلغ هر قسط: " + document.getElementById("monthly").textContent + "\n"
+    + "مبلغ وام: " + document.getElementById("principal").textContent + "\n"
+    + "سود کل: " + document.getElementById("interest").textContent + "\n"
+    + "مجموع پرداختی: " + document.getElementById("total").textContent;
+  navigator.clipboard.writeText(text).then(() => alert("نتیجه کپی شد ✅"));
+}
+</script>
+</body>
+</html>

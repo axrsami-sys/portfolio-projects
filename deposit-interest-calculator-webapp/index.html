@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر سود سپرده بانکی</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    margin: 0;
+    padding: 20px;
+  }
+  .card {
+    max-width: 560px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    padding: 28px;
+  }
+  h1 { font-size: 20px; text-align: center; margin: 0 0 4px; color: #14532d; }
+  p.sub { text-align: center; color: #666; font-size: 13px; margin: 0 0 22px; }
+  label { display: block; font-size: 14px; margin: 14px 0 6px; font-weight: bold; }
+  input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  input:focus, select:focus { outline: 2px solid #16a34a; border-color: #16a34a; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button:hover { background: #15803d; }
+  .results { margin-top: 24px; display: none; }
+  .results.show { display: block; }
+  .big {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .big .label { font-size: 13px; color: #555; }
+  .big .value { font-size: 26px; font-weight: bold; color: #14532d; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat .label { font-size: 12px; color: #64748b; }
+  .stat .value { font-size: 17px; font-weight: bold; margin-top: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #e5e7eb; text-align: center; }
+  th { background: #f0fdf4; color: #14532d; }
+  .note { font-size: 12px; color: #888; text-align: center; margin-top: 18px; }
+  .copy-btn {
+    background: #fff;
+    color: #16a34a;
+    border: 1px solid #16a34a;
+    margin-top: 12px;
+  }
+  .copy-btn:hover { background: #f0fdf4; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💰 محاسبه‌گر سود سپرده بانکی</h1>
+  <p class="sub">سود ماهانه و کل سپرده بلندمدت و کوتاه‌مدت را حساب کنید</p>
+
+  <label for="amount">مبلغ سپرده (تومان)</label>
+  <input type="number" id="amount" min="0" step="1000" value="100000000" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰">
+
+  <div class="row">
+    <div>
+      <label for="rate">نرخ سود سالانه (٪)</label>
+      <input type="number" id="rate" min="0" max="100" step="0.5" value="20">
+    </div>
+    <div>
+      <label for="months">مدت سپرده (ماه)</label>
+      <input type="number" id="months" min="1" max="120" step="1" value="12">
+    </div>
+  </div>
+
+  <label for="type">نوع سود</label>
+  <select id="type">
+    <option value="simple">ساده (سود ماهانه برداشت می‌شود)</option>
+    <option value="compound">مرکب (سود ماهانه به سپرده اضافه می‌شود)</option>
+  </select>
+
+  <label for="tax">مالیات بر سود (٪) — اگر دارد</label>
+  <input type="number" id="tax" min="0" max="100" step="0.5" value="0">
+
+  <button type="button" onclick="calculate()">محاسبه سود</button>
+
+  <div class="results" id="results">
+    <div class="big">
+      <div class="label">سود ماهانه (پس از مالیات)</div>
+      <div class="value" id="monthlyProfit">—</div>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="label">سود کل دوره</div><div class="value" id="totalProfit">—</div></div>
+      <div class="stat"><div class="label">مبلغ نهایی</div><div class="value" id="finalAmount">—</div></div>
+      <div class="stat"><div class="label">سود کل قبل از مالیات</div><div class="value" id="grossProfit">—</div></div>
+      <div class="stat"><div class="label">مالیات کل</div><div class="value" id="totalTax">—</div></div>
+    </div>
+    <table id="scheduleTable">
+      <thead>
+        <tr><th>ماه</th><th>سود ماه</th><th>مانده سپرده</th></tr>
+      </thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+    <button type="button" class="copy-btn" onclick="copyResult()">📋 کپی نتیجه</button>
+  </div>
+
+  <p class="note">کاملاً آفلاین کار می‌کند؛ نرخ سود را از بانک خودتان بپرسید و وارد کنید.</p>
+</div>
+
+<script>
+function fa(n) {
+  return Math.round(n).toLocaleString("fa-IR");
+}
+function num(id) {
+  var v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? 0 : v;
+}
+function calculate() {
+  var amount = num("amount");
+  var rate = num("rate");
+  var months = Math.max(1, Math.round(num("months")));
+  var type = document.getElementById("type").value;
+  var tax = num("tax") / 100;
+  if (amount <= 0 || rate < 0) {
+    alert("مبلغ سپرده و نرخ سود را درست وارد کنید.");
+    return;
+  }
+  var monthlyRate = rate / 100 / 12;
+  var balance = amount;
+  var gross = 0;
+  var rows = "";
+  for (var m = 1; m <= months; m++) {
+    var profit = balance * monthlyRate;
+    gross += profit;
+    if (type === "compound") balance += profit;
+    rows += "<tr><td>" + m.toLocaleString("fa-IR") + "</td><td>" +
+      fa(profit) + "</td><td>" + fa(balance) + "</td></tr>";
+  }
+  var taxTotal = gross * tax;
+  var net = gross - taxTotal;
+  var monthlyNet = net / months;
+  document.getElementById("monthlyProfit").textContent = fa(monthlyNet) + " تومان";
+  document.getElementById("totalProfit").textContent = fa(net) + " تومان";
+  document.getElementById("finalAmount").textContent = fa(balance) + " تومان";
+  document.getElementById("grossProfit").textContent = fa(gross) + " تومان";
+  document.getElementById("totalTax").textContent = fa(taxTotal) + " تومان";
+  document.getElementById("scheduleBody").innerHTML = rows;
+  document.getElementById("results").classList.add("show");
+}
+function copyResult() {
+  var text = "سود ماهانه: " + document.getElementById("monthlyProfit").textContent +
+    "\nسود کل دوره: " + document.getElementById("totalProfit").textContent +
+    "\nمبلغ نهایی: " + document.getElementById("finalAmount").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () { alert("نتیجه کپی شد ✅"); });
+  } else {
+    alert(text);
+  }
+}
+</script>
+</body>
+</html>
