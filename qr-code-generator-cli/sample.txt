@@ -1,0 +1,6 @@
+# نمونه برای حالت دسته‌ای — هر خط یک QR کد
+# قالب: نام فایل | متن
+# خط‌هایی که با # شروع شوند نادیده گرفته می‌شوند
+website|https://example.com
+instagram|https://instagram.com/example
+phone|tel:+989123456789

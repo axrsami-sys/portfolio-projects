@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه‌گر هدف پس‌انداز</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    min-height: 100vh; padding: 20px; color: #1f2937;
+  }
+  .card {
+    max-width: 640px; margin: 0 auto; background: #fff;
+    border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+  }
+  h1 { font-size: 22px; text-align: center; color: #0f766e; margin-bottom: 6px; }
+  .sub { text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 22px; }
+  label { display: block; font-weight: bold; font-size: 14px; margin: 14px 0 6px; }
+  input, select {
+    width: 100%; padding: 11px 12px; font-size: 15px; font-family: inherit;
+    border: 1.5px solid #d1d5db; border-radius: 10px; background: #f9fafb;
+  }
+  input:focus, select:focus { outline: none; border-color: #14b8a6; background: #fff; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .mode-toggle { display: flex; gap: 8px; margin: 16px 0 4px; }
+  .mode-toggle button {
+    flex: 1; padding: 10px; border: 1.5px solid #14b8a6; border-radius: 10px;
+    background: #fff; color: #0f766e; font-family: inherit; font-size: 14px;
+    font-weight: bold; cursor: pointer;
+  }
+  .mode-toggle button.active { background: #0f766e; color: #fff; }
+  button.calc {
+    width: 100%; margin-top: 22px; padding: 13px; border: none; border-radius: 12px;
+    background: #0f766e; color: #fff; font-family: inherit; font-size: 16px;
+    font-weight: bold; cursor: pointer;
+  }
+  button.calc:hover { background: #0d5c56; }
+  .result {
+    display: none; margin-top: 24px; background: #f0fdfa;
+    border: 1.5px solid #99f6e4; border-radius: 12px; padding: 18px;
+  }
+  .result.show { display: block; }
+  .big { font-size: 26px; font-weight: bold; color: #0f766e; text-align: center; margin: 6px 0; }
+  .big-label { text-align: center; color: #4b5563; font-size: 14px; }
+  .progress { height: 18px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 14px 0 6px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #14b8a6, #0f766e); width: 0%; transition: width .5s; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat { background: #fff; border: 1px solid #d1fae5; border-radius: 10px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 17px; color: #0f766e; }
+  .stat span { font-size: 12px; color: #6b7280; }
+  .note { margin-top: 14px; font-size: 13px; color: #4b5563; line-height: 1.9; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  .actions button {
+    flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid #0f766e;
+    background: #fff; color: #0f766e; font-family: inherit; font-weight: bold; cursor: pointer;
+  }
+  .error { display: none; color: #b91c1c; font-size: 13px; margin-top: 12px; text-align: center; }
+  @media print { body { background: #fff; } .actions, button.calc, .mode-toggle { display: none; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🎯 محاسبه‌گر هدف پس‌انداز</h1>
+  <p class="sub">برای رسیدن به هدفت چقدر باید پس‌انداز کنی؟ یا چقدر طول می‌کشد؟</p>
+
+  <label for="goal">نام هدف (اختیاری)</label>
+  <input id="goal" type="text" placeholder="مثلاً: خرید ماشین، سفر، پیش‌پرداخت خانه">
+
+  <div class="row">
+    <div>
+      <label for="target">مبلغ هدف (تومان) *</label>
+      <input id="target" type="text" inputmode="numeric" placeholder="مثلاً ۵۰۰٬۰۰۰٬۰۰۰">
+    </div>
+    <div>
+      <label for="current">پس‌انداز فعلی (تومان)</label>
+      <input id="current" type="text" inputmode="numeric" value="۰" placeholder="۰">
+    </div>
+  </div>
+
+  <div class="mode-toggle">
+    <button id="modeMonths" class="active" type="button">⏳ زمان لازم را بگو</button>
+    <button id="modeAmount" type="button">💰 پس‌انداز ماهانه لازم را بگو</button>
+  </div>
+
+  <div id="monthsMode">
+    <div class="row">
+      <div>
+        <label for="monthly">پس‌انداز ماهانه (تومان) *</label>
+        <input id="monthly" type="text" inputmode="numeric" placeholder="مثلاً ۱۰٬۰۰۰٬۰۰۰">
+      </div>
+      <div>
+        <label for="rate">سود سالانه سپرده (٪)</label>
+        <input id="rate" type="text" inputmode="decimal" value="۰" placeholder="۰">
+        <p class="hint">سود بانکی روی پس‌انداز؛ اگر ندارد ۰ بگذارید.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="amountMode" style="display:none">
+    <div class="row">
+      <div>
+        <label for="months">تا چند ماه دیگر؟ *</label>
+        <input id="months" type="text" inputmode="numeric" placeholder="مثلاً ۱۲">
+      </div>
+      <div>
+        <label for="rate2">سود سالانه سپرده (٪)</label>
+        <input id="rate2" type="text" inputmode="decimal" value="۰" placeholder="۰">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc" type="button" onclick="calculate()">محاسبه کن</button>
+  <p class="error" id="error"></p>
+
+  <div class="result" id="result">
+    <p class="big-label" id="resultLabel"></p>
+    <p class="big" id="resultBig"></p>
+    <div class="progress"><div id="progressBar"></div></div>
+    <p class="big-label" id="progressLabel"></p>
+    <div class="grid">
+      <div class="stat"><b id="stat1"></b><span id="stat1Label"></span></div>
+      <div class="stat"><b id="stat2"></b><span id="stat2Label"></span></div>
+      <div class="stat"><b id="stat3"></b><span id="stat3Label"></span></div>
+      <div class="stat"><b id="stat4"></b><span id="stat4Label"></span></div>
+    </div>
+    <p class="note" id="note"></p>
+    <div class="actions">
+      <button type="button" onclick="copyResult()">📋 کپی نتیجه</button>
+      <button type="button" onclick="window.print()">🖨 چاپ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let mode = "months";
+const FA = "۰۱۲۳۴۵۶۷۸۹";
+const toFa = n => String(n).replace(/\d/g, d => FA[d]);
+const toEn = s => s.replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,]/g, "").trim();
+const parseNum = id => {
+  const v = toEn(document.getElementById(id).value);
+  const n = Number(v);
+  return isNaN(n) ? NaN : n;
+};
+const fmt = n => toFa(Math.round(n).toLocaleString("en-US").replace(/,/g, "٬"));
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("modeMonths").classList.toggle("active", m === "months");
+  document.getElementById("modeAmount").classList.toggle("active", m === "amount");
+  document.getElementById("monthsMode").style.display = m === "months" ? "block" : "none";
+  document.getElementById("amountMode").style.display = m === "amount" ? "block" : "none";
+  document.getElementById("result").classList.remove("show");
+}
+document.getElementById("modeMonths").onclick = () => setMode("months");
+document.getElementById("modeAmount").onclick = () => setMode("amount");
+
+function showError(msg) {
+  const el = document.getElementById("error");
+  el.textContent = msg;
+  el.style.display = "block";
+  document.getElementById("result").classList.remove("show");
+}
+
+/** مانده پس از n ماه با پس‌انداز ماهانه m و سود ماهانه r (سود ماهانه مرکب) */
+function balanceAfter(current, monthly, r, n) {
+  if (r === 0) return current + monthly * n;
+  return current * Math.pow(1 + r, n) + monthly * ((Math.pow(1 + r, n) - 1) / r);
+}
+
+function calculate() {
+  const target = parseNum("target");
+  const current = parseNum("current") || 0;
+  const goalName = document.getElementById("goal").value.trim();
+  if (isNaN(target) || target <= 0) return showError("مبلغ هدف را درست وارد کنید.");
+  if (current < 0) return showError("پس‌انداز فعلی نمی‌تواند منفی باشد.");
+  if (current >= target) {
+    document.getElementById("error").style.display = "none";
+    const res = document.getElementById("result");
+    res.classList.add("show");
+    document.getElementById("resultLabel").textContent = "🎉 تبریک! شما همین حالا به هدفتان رسیده‌اید";
+    document.getElementById("resultBig").textContent = fmt(current) + " تومان";
+    document.getElementById("progressBar").style.width = "100%";
+    document.getElementById("progressLabel").textContent = "پیشرفت: ۱۰۰٪";
+    document.getElementById("stat1").textContent = fmt(target);
+    document.getElementById("stat1Label").textContent = "مبلغ هدف (تومان)";
+    document.getElementById("stat2").textContent = fmt(current - target);
+    document.getElementById("stat2Label").textContent = "مازاد پس‌انداز (تومان)";
+    document.getElementById("stat3").textContent = "۰";
+    document.getElementById("stat3Label").textContent = "ماه لازم";
+    document.getElementById("stat4").textContent = "۰";
+    document.getElementById("stat4Label").textContent = "پس‌انداز ماهانه لازم";
+    document.getElementById("note").textContent = "پس‌انداز فعلی شما از هدف بیشتر است؛ می‌توانید هدف بزرگ‌تری بگذارید یا پس‌انداز را نگه دارید.";
+    return;
+  }
+
+  const remaining = target - current;
+  const progress = Math.min(100, (current / target) * 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+  document.getElementById("progressLabel").textContent = "پیشرفت تا اینجا: " + toFa(Math.round(progress)) + "٪";
+
+  let note = "";
+  if (mode === "months") {
+    const monthly = parseNum("monthly");
+    const rate = parseNum("rate") || 0;
+    if (isNaN(monthly) || monthly <= 0) return showError("پس‌انداز ماهانه را درست وارد کنید.");
+    if (rate < 0 || rate > 100) return showError("سود سالانه باید بین ۰ تا ۱۰۰ باشد.");
+    const r = rate / 100 / 12;
+    // جست‌وجوی باینری برای تعداد ماه لازم
+    let lo = 1, hi = 1200;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (balanceAfter(current, monthly, r, mid) >= target) hi = mid; else lo = mid + 1;
+    }
+    const months = lo;
+    const totalPaid = monthly * months;
+    const interest = target - current - totalPaid;
+    const years = Math.floor(months / 12), m = months % 12;
+    const timeText = years > 0
+      ? (toFa(years) + " سال" + (m ? " و " + toFa(m) + " ماه" : ""))
+      : (toFa(months) + " ماه");
+    document.getElementById("error").style.display = "none";
+    document.getElementById("result").classList.add("show");
+    document.getElementById("resultLabel").textContent = "⏳ زمان لازم برای رسیدن به هدف" + (goalName ? " «" + goalName + "»" : "");
+    document.getElementById("resultBig").textContent = timeText;
+    document.getElementById("stat1").textContent = toFa(months) + " ماه";
+    document.getElementById("stat1Label").textContent = "تعداد ماه";
+    document.getElementById("stat2").textContent = fmt(monthly);
+    document.getElementById("stat2Label").textContent = "پس‌انداز ماهانه (تومان)";
+    document.getElementById("stat3").textContent = fmt(totalPaid);
+    document.getElementById("stat3Label").textContent = "مجموع واریزی شما (تومان)";
+    document.getElementById("stat4").textContent = fmt(Math.max(0, interest));
+    document.getElementById("stat4Label").textContent = "سود سپرده (تومان)";
+    note = "با پس‌انداز ماهانه " + fmt(monthly) + " تومان و سود سالانه " + toFa(rate) + "٪، پس از " + timeText + " به مبلغ " + fmt(target) + " تومان می‌رسید. اگر ماهانه بیشتر بگذارید، زودتر می‌رسید.";
+  } else {
+    const months = parseNum("months");
+    const rate = parseNum("rate2") || 0;
+    if (isNaN(months) || months <= 0 || months > 1200) return showError("تعداد ماه را درست وارد کنید (۱ تا ۱۲۰۰).");
+    if (rate < 0 || rate > 100) return showError("سود سالانه باید بین ۰ تا ۱۰۰ باشد.");
+    const r = rate / 100 / 12;
+    let needed;
+    if (r === 0) {
+      needed = remaining / months;
+    } else {
+      const growth = Math.pow(1 + r, months);
+      needed = (target - current * growth) * r / (growth - 1);
+    }
+    if (needed <= 0) needed = 0;
+    const totalPaid = needed * months;
+    const interest = Math.max(0, target - current - totalPaid);
+    document.getElementById("error").style.display = "none";
+    document.getElementById("result").classList.add("show");
+    document.getElementById("resultLabel").textContent = "💰 پس‌انداز ماهانه لازم برای رسیدن به هدف" + (goalName ? " «" + goalName + "»" : "") + " در " + toFa(months) + " ماه";
+    document.getElementById("resultBig").textContent = fmt(needed) + " تومان در ماه";
+    document.getElementById("stat1").textContent = toFa(months) + " ماه";
+    document.getElementById("stat1Label").textContent = "بازه زمانی";
+    document.getElementById("stat2").textContent = fmt(totalPaid);
+    document.getElementById("stat2Label").textContent = "مجموع واریزی شما (تومان)";
+    document.getElementById("stat3").textContent = fmt(interest);
+    document.getElementById("stat3Label").textContent = "سود سپرده (تومان)";
+    document.getElementById("stat4").textContent = fmt(remaining);
+    document.getElementById("stat4Label").textContent = "مبلغ باقی‌مانده (تومان)";
+    note = "برای رسیدن به " + fmt(target) + " تومان در " + toFa(months) + " ماه، باید ماهانه " + fmt(needed) + " تومان کنار بگذارید" + (rate > 0 ? " (با سود سالانه " + toFa(rate) + "٪)." : ".");
+  }
+  document.getElementById("note").textContent = note;
+}
+
+function copyResult() {
+  const label = document.getElementById("resultLabel").textContent;
+  const big = document.getElementById("resultBig").textContent;
+  const note = document.getElementById("note").textContent;
+  const text = label + "\n" + big + "\n" + note;
+  navigator.clipboard.writeText(text).then(
+    () => alert("نتیجه کپی شد ✅"),
+    () => alert("کپی نشد؛ لطفاً دستی کپی کنید.")
+  );
+}
+
+// فرمت خودکار هزارگان هنگام تایپ در فیلدهای مبلغ
+["target", "current", "monthly"].forEach(id => {
+  document.getElementById(id).addEventListener("input", e => {
+    const raw = toEn(e.target.value);
+    if (/^\d+$/.test(raw)) {
+      e.target.value = toFa(Number(raw).toLocaleString("en-US").replace(/,/g, "٬"));
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"admin_id":123456789,"bot_token":"توکن ربات از BotFather را اینجا بنویسید","db_path":"taxi.db","fare":{"city_base":80000,"city_per_km":12000,"intercity_base":150000,"intercity_per_km":18000,"passenger_extra":10000}}
